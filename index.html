@@ -661,7 +661,7 @@ body.is-exited { overflow: hidden; }
         <p class="dz-main">엑셀·CSV 파일을 여기로 끌어다 놓으세요</p>
         <button type="button" class="btn primary" id="fileBtn">파일 선택</button>
         <input type="file" id="fileInput" class="hidden" accept=".xlsx,.xls,.csv,.txt,.tsv">
-        <p class="hint">.xlsx · .xls · .csv<br><b>22.07 · 26.05</b> 처럼 달 이름 시트가 여러 개인 <b>대여 및 상환 장</b>도 한 번에 읽어요. 시트에 적힌 <b>전체완료</b>·<b>이체 완료</b>·<b>일부 이체</b> 표시까지 읽어 그 달 이체 누적과 행 정산에 넣어요.</p>
+        <p class="hint">.xlsx · .xls · .csv<br><b>22.07 · 26.05</b> 처럼 달 이름 시트가 여러 개인 <b>대여 및 상환 장</b>도 한 번에 읽어요. 시트에 적힌 <b>전체완료</b>·<b>이체 완료</b>·<b>일부 이체</b> 표시까지 읽어 그 달 <b>정산완료 누적</b>과 행 정산에 넣어요(같은 돈은 두 번 세지 않아요).</p>
       </div>
       <div id="mapPanel" hidden>
         <div class="map-head">
@@ -700,7 +700,7 @@ body.is-exited { overflow: hidden; }
       </div>
       <div class="sb-nums">
         <div class="sb-cell"><em>총 청구액</em><b id="sbTotal">0원</b><i id="sbTotalSub">0건</i></div>
-        <div class="sb-cell"><em>이체(입금) 누적</em><b id="sbDep">0원</b><i id="sbDepSub">0건</i></div>
+        <div class="sb-cell"><em>정산완료 누적</em><b id="sbDep">0원</b><i id="sbDepSub">0건</i></div>
         <div class="sb-cell is-bal" id="sbBalWrap"><em>남은 잔액</em><b id="sbBal">0원</b><i id="sbBalSub">남음</i></div>
       </div>
       <button type="button" class="dep-toggle" id="depToggle" data-act="toggle-deps" aria-controls="sbDeps" aria-expanded="false" hidden>이체 내역 보기 ▾</button>
@@ -799,8 +799,10 @@ body.is-exited { overflow: hidden; }
       <li><b>월 머리글</b> — <code>2026.11월</code>, <code>2026-11</code>, <code>11월</code> 줄 아래 내역은 그 달로 묶어요. 뒤에 붙은 <code>생활비</code> 같은 말은 태그로 붙이지 않아요.</li>
       <li><b>카드 약어</b> — <code>우카</code>·<code>현카</code>·<code>롯카</code>·<code>농카</code> 등을 카드 이름으로 바꾸고 내역명만 남겨요. 엑셀에서 쓰던 <code>국체카</code>·<code>공카</code>·<code>복카</code>·<code>정카</code>·<code>우리은행현금</code>·<code>토스우리은행</code>·<code>우리은행</code>도 같이 읽어요. <code>여민전</code>(<code>여민전카드</code>)은 카드가 <b>여민전</b>으로, <code>온누리개인용돈</code>으로 시작하는 줄은 카드가 <b>온누리개인용돈</b>으로 들어가요(예: <code>온누리개인용돈마트 22,000</code> → 카드 온누리개인용돈 / 내역 마트).</li>
       <li><b>대여·상환 장 엑셀</b> — <code>22.07</code>·<code>26.05</code>처럼 달 이름이 붙은 시트가 여러 개인 파일은 시트마다 <b>항목</b>·<b>금액</b> 두 열로 그 달 항목을 넣어요. 빈 시트와 소계·합계만 있는 줄은 건너뛰고, 달마다 시트에 적힌 합계와 맞는지 미리보기에 보여줘요.</li>
-      <li><b>시트에 적힌 이체·완료</b> — 소계 옆의 <code>26.07.21 일부 이체</code>·<code>26.09.22 이체완료</code>·<code>26.10.21 잔액 이체</code>에서 금액과 날짜를 읽어 그 달 <b>이체(입금) 누적</b>에 넣고, 소계 수식(<code>=SUM(D3:D24)</code>)이 가리키는 행만 <b>정산</b>으로 표시해요. 머리글에 <b>전체완료</b>(<b>완료</b>)와 날짜가 있으면 그 달 전부를 정산으로 하고, 남은 금액은 완료 날짜의 이체로 채워 잔액을 0으로 맞춰요. <code>일부취소</code>·<code>취소</code> 메모는 이체로 보지 않아요.</li>
-      <li><b>정산·잔액</b> — 표 위 <b>정산 바</b>에 <b>총 청구액 · 이체(입금) 누적 · 남은 잔액</b>이 보여요. <b>+ 입금·이체 기록</b>으로 금액·날짜·메모를 넣으면 그 달 잔액이 바로 줄어요. 행의 <b>정산</b> 칸은 행별 완료 표시이고, 정산 날짜는 날짜 칸을 눌러 남겨요.</li>
+      <li><b>시트에 적힌 이체·완료</b> — 소계 옆의 <code>26.07.21 일부 이체</code>·<code>26.09.22 이체완료</code>·<code>26.10.21 잔액 이체</code>에서 금액과 날짜를 읽어 그 달 <b>정산완료 누적</b>에 넣고, 소계 수식(<code>=SUM(D3:D24)</code>)이 가리키는 행만 <b>정산</b>으로 표시해요. 머리글에 <b>전체완료</b>(<b>완료</b>)와 날짜가 있으면 그 달 전부를 정산으로 하고, 남은 금액은 완료 날짜의 이체로 채워 잔액을 0으로 맞춰요. <code>일부취소</code>·<code>취소</code> 메모는 이체로 보지 않아요.</li>
+      <li><b>정산완료 누적·남은 잔액</b> — <b>정산완료 누적</b>은 <b>행의 [정산] 체크 금액</b>과 <b>입금·이체 기록 금액</b>을 함께 보되, 같은 돈이 양쪽에 있으면 <b>한 번만</b> 세요(둘 중 큰 금액, 총 청구액을 넘지 않음). 그래서 행을 체크하거나 풀고, 정산된 행의 금액을 고치거나, 행을 넣고 지우면 <b>정산완료 누적</b>과 <b>남은 잔액</b>(총 청구액 − 정산완료 누적)이 바로 함께 바뀌어요. <b>+ 입금·이체 기록</b>으로 금액·날짜·메모를 넣어도 그 달 잔액이 바로 줄어요. 행의 <b>정산</b> 칸은 행별 완료 표시이고, 정산 날짜는 날짜 칸을 눌러 남겨요.</li>
+      <li><b>중복 확인</b> — 이미 입금·이체 기록이 있는 달에서 행 <b>정산</b>을 체크하거나, 이미 정산한 행이 있는 달에 이체 기록을 넣으려 하면 같은 돈이 두 번 더해질 수 있어 한 번 물어봐요. <b>기존 기록에 포함</b>을 고르면 누적을 늘리지 않고, <b>추가로 합산</b>을 고르면 그 금액만큼 더해요. 입금 기록이 없는 달에서 행을 하나씩 체크할 때는 묻지 않고 바로 바뀌어요.</li>
+      <li><b>달 머리글 배지</b> — 그 달에 정산이 하나라도 있으면 머리글에 <b>잔액 …원</b>이 보이고, 잔액이 0원이 되면 <b>잔액</b> 배지는 지워지고 <b>정산완료</b>만 남아요. 정산을 하나라도 풀거나 미정산 항목을 넣으면 다시 <b>잔액 …원</b>이 나와요.</li>
       <li><b>달 접기</b> — 달 머리글을 누르면 그 달 내역이 접히거나 펼쳐져요. 4년치처럼 많으면 달을 눌러 하나씩 보세요.</li>
       <li><b>날짜</b> — 날짜가 없으면 오늘, 월 머리글 아래면 그 달로 넣어요.</li>
       <li><b>금액</b> — <code>4,500</code> · <code>9000원</code> · <code>₩28,700</code>을 읽고, 전화번호·카드번호·시간은 금액으로 보지 않아요.</li>
@@ -908,6 +910,19 @@ body.is-exited { overflow: hidden; }
       <span class="grow"></span>
       <button type="button" class="btn ghost" id="dpCancel">취소</button>
       <button type="button" class="btn primary" id="dpSave">저장</button>
+    </div>
+  </div>
+</div>
+
+<!-- v17: 같은 돈이 두 번 더해질 수 있을 때 한 번 묻는 창 -->
+<div class="modal" id="dupModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="dupTitle">
+    <h3 id="dupTitle">중복으로 더해질까 봐 확인해요</h3>
+    <p class="hint" id="dupNote">이 달에는 이미 입금·이체 기록이 있어요.</p>
+    <div class="modal-actions exit-actions">
+      <button type="button" class="btn ghost" id="dupCancel">취소</button>
+      <button type="button" class="btn" id="dupInclude">기존 기록에 포함</button>
+      <button type="button" class="btn primary" id="dupAdd">추가로 합산</button>
     </div>
   </div>
 </div>
@@ -2132,18 +2147,116 @@ function sumDeposits(list) {
   return s;
 }
 
-/* 한 달(또는 전체)의 총 청구액 · 이체(입금) 누적 · 남은 잔액 */
+/* =====================================================================
+   v17 · 정산완료 누적
+   행의 [정산] 체크와 입금·이체 기록은 같은 돈을 두 곳에서 가리킬 수 있다.
+   (엑셀에서 =SUM 범위로 체크한 행 + 그 소계 옆 이체 메모, 예전 판에서
+    체크와 이체 기록을 함께 저장해 둔 달 등)
+   그래서 달마다 '정산완료 누적'은 둘 중 큰 금액으로 한 번만 세고,
+   총 청구액을 넘지 않게 막는다 → 같은 돈이 두 번 더해져 뻥튀기되지 않는다.
+   ===================================================================== */
+function moneyOf(v) {
+  var a = typeof v === 'number' ? v : parseAmount(v);
+  return a && isFinite(a) ? a : 0;
+}
+
+/* 달마다의 정산 상태 표
+   { '2026-11': {month, total, count, checked, checkedN, deposit, depositCount, credit, balance, over} }
+   - checked      행 [정산] 체크된 금액 합계
+   - deposit      입금·이체 기록 금액 합계
+   - credit       정산완료 누적 = max(checked, deposit), 단 총 청구액을 넘지 않음
+   - balance      남은 잔액 = total - credit (0 미만 없음)
+   - over         총 청구액을 넘게 들어온 금액(참고용) */
+function settleByMonth(items, deposits) {
+  var map = {}, i, it, d, g, k;
+  function node(m) {
+    if (!map[m]) {
+      map[m] = { month: m, total: 0, count: 0, checked: 0, checkedN: 0, deposit: 0, depositCount: 0, credit: 0, balance: 0, over: 0 };
+    }
+    return map[m];
+  }
+  for (i = 0; i < (items || []).length; i++) {
+    it = items[i] || {};
+    g = node(it.month || '');
+    g.total += moneyOf(it.amount);
+    g.count++;
+    if (it.settled) { g.checked += moneyOf(it.amount); g.checkedN++; }
+  }
+  for (i = 0; i < (deposits || []).length; i++) {
+    d = deposits[i] || {};
+    g = node(d.month || '');
+    g.deposit += moneyOf(d.amount);
+    g.depositCount++;
+  }
+  for (k in map) {
+    if (!map.hasOwnProperty(k)) continue;
+    g = map[k];
+    var raw = g.checked > g.deposit ? g.checked : g.deposit;
+    g.credit = raw > g.total ? g.total : raw;
+    if (g.credit < 0) g.credit = 0;
+    g.balance = g.total - g.credit;
+    g.over = raw - g.credit;
+  }
+  return map;
+}
+
+/* 한 달의 정산 상태 (그 달 것만 넘겨도 되고, 섞여 있어도 된다) */
+function settleOfMonth(month, items, deposits) {
+  var g = settleByMonth(items, deposits)[month || ''];
+  if (g) return g;
+  return { month: month || '', total: 0, count: 0, checked: 0, checkedN: 0, deposit: 0, depositCount: 0, credit: 0, balance: 0, over: 0 };
+}
+
+/* 한 달(또는 여러 달)의 총 청구액 · 정산완료 누적 · 남은 잔액 */
 function settlementOf(items, deposits) {
-  var dep = deposits || [];
-  var total = sumAmount(items || []);
-  var depSum = sumDeposits(dep);
-  return {
-    count: (items || []).length,
-    total: total,
-    deposit: depSum,
-    depositCount: dep.length,
-    balance: total - depSum
-  };
+  var map = settleByMonth(items, deposits), out = {
+    count: 0, total: 0, checked: 0, checkedN: 0, deposit: 0, depositCount: 0,
+    credit: 0, balance: 0, over: 0, months: []
+  }, k, g;
+  for (k in map) {
+    if (!map.hasOwnProperty(k)) continue;
+    g = map[k];
+    out.count += g.count;
+    out.total += g.total;
+    out.checked += g.checked;
+    out.checkedN += g.checkedN;
+    out.deposit += g.deposit;
+    out.depositCount += g.depositCount;
+    out.credit += g.credit;
+    out.balance += g.balance;
+    out.over += g.over;
+    out.months.push(g);
+  }
+  out.months.sort(function (a, b) { return a.month < b.month ? -1 : (a.month > b.month ? 1 : 0); });
+  return out;
+}
+
+/* 정산완료 누적 칸 아래 작은 글씨 — 무엇으로 채워졌는지 */
+function settleAccumSub(st) {
+  var bits = [];
+  if (st && st.checkedN) bits.push('행 ' + formatNumber(st.checkedN) + '건');
+  if (st && st.depositCount) bits.push('이체 ' + formatNumber(st.depositCount) + '건');
+  return bits.length ? bits.join(" · ") : '0건';
+}
+
+/* [정산] 체크 하나가 이미 있는 입금·이체 기록과 겹칠 수 있는 금액
+   (0보다 크면 같은 돈이 두 번 들어갈 수 있으니 물어본다) */
+function settleCheckOverlap(items, deposits, month, amount) {
+  var g = settleOfMonth(month, items, deposits);
+  if (g.deposit <= 0) return 0;
+  var room = g.deposit - g.checked;   /* 이체 기록 중 아직 행 체크로 설명되지 않은 돈 */
+  if (room <= 0) return 0;
+  var a = moneyOf(amount);
+  if (a <= 0) return 0;
+  return a < room ? a : room;
+}
+
+/* 입금·이체 기록을 새로 넣을 때 물어볼 일이 있는지 ('checked' · 'over' · '') */
+function depositAskReason(items, deposits, month, amount) {
+  var g = settleOfMonth(month, items, deposits);
+  if (g.checkedN > 0) return 'checked';
+  if (g.total > 0 && g.deposit + moneyOf(amount) > g.total + 0.5) return 'over';
+  return '';
 }
 
 /* '26.07.21 일부 이체' 처럼 짧게 */
@@ -2649,7 +2762,7 @@ function parseLedgerSheets(sheets, opts) {
 /* =====================================================================
    v7 · 엑셀 내보내기 (지출내역 + 월별정산요약 + 입금이체내역)
    ===================================================================== */
-var SUMMARY_COLS = ['월', '건수', '총 청구액', '이체(입금)', '남은 잔액', '정산 완료', '미정산'];
+var SUMMARY_COLS = ['월', '건수', '총 청구액', '정산완료 누적', '남은 잔액', '정산 완료', '미정산'];
 var DEPOSIT_COLS = ['월', '날짜', '메모', '금액'];
 
 function buildDepositSheetAoa(deposits) {
@@ -2669,8 +2782,10 @@ function buildDepositSheetAoa(deposits) {
 
 /*
   월별 정산 요약 시트.
-  이체(입금)·남은 잔액·정산 완료는  =SUMIF/SUMIFS/빼기  수식으로 넣어
+  정산완료 누적·남은 잔액·정산 완료는  =MAX/SUMIF/SUMIFS/빼기  수식으로 넣어
   엑셀에서 열면 그대로 계산된다. (지출내역·입금이체내역 시트를 가리킨다)
+  정산완료 누적(D)은 행 정산 합계(F)와 이체 기록 합계 중 큰 쪽이라
+  같은 돈이 두 번 더해지지 않는다(앱 안 계산과 같은 규칙).
 */
 function buildSummarySheetAoa(items, deposits, opts) {
   opts = opts || {};
@@ -2698,9 +2813,9 @@ function buildSummarySheetAoa(items, deposits, opts) {
     var af = '지출내역!$F$2:$F$' + detailLast;
     var dcell;
     if (dep.dataRows > 0) {
-      dcell = { t: 'n', f: 'SUMIF(입금이체내역!$A$2:$A$' + depLast + ',"' + m + '",입금이체내역!$D$2:$D$' + depLast + ')' };
+      dcell = { t: 'n', f: 'MAX(F' + row + ',SUMIF(입금이체내역!$A$2:$A$' + depLast + ',"' + m + '",입금이체내역!$D$2:$D$' + depLast + '))' };
     } else {
-      dcell = 0;
+      dcell = { t: 'n', f: 'F' + row };
     }
     aoa.push([
       m,
@@ -2999,7 +3114,9 @@ function parseBackup(text) {
     pendingAction: null,
     pendingLeave: false,
     backupPending: null,
-    exited: false
+    exited: false,
+    dupAsk: null,      /* v17: 중복 합산 확인 창에서 기다리는 동작 */
+    dupQuiet: {}       /* v17: 이 달은 다시 묻지 않기(포함으로 고른 달) */
   };
 
   var toastTimer = null;
@@ -3323,6 +3440,7 @@ function parseBackup(text) {
     if (!$('amountModal').hidden) { closeAmountCheck(); return true; }
     if (!$('itemModal').hidden) { closeItemEdit(); return true; }
     if (!$('depModal').hidden) { closeDeposit(); return true; }
+    if (!$('dupModal').hidden) { closeDupAsk(); return true; }
     if (!$('backupModal').hidden) { closeBackupAsk(); return true; }
     if (!$('exitModal').hidden) { closeExitAsk(); return true; }
     if (!$('dirtyModal').hidden) { closeDirty(); return true; }
@@ -3569,32 +3687,21 @@ function parseBackup(text) {
   }
 
   /* ---------------- 요약 ---------------- */
+  /* v17: 정산완료 누적(행 체크 + 이체 기록을 겹치지 않게 한 번만)을 그대로 쓴다.
+     정산 바·달 머리글 배지와 같은 숫자가 되도록 계산을 한 곳(settlementOf)에 둔다. */
   function renderStats() {
-    var total = 0, settledSum = 0, settledN = 0, openN = 0, i, it;
-    for (i = 0; i < state.items.length; i++) {
-      it = state.items[i];
-      total += it.amount;
-      if (it.settled) { settledSum += it.amount; settledN++; }
-    }
-    openN = state.items.length - settledN;
+    var st = settlementOf(state.items, state.deposits);
+    var openN = st.count - st.checkedN;
 
-    $('statTotal').textContent = won(total);
-    $('statTotalSub').textContent = formatNumber(state.items.length) + '건';
-    $('statSettled').textContent = won(settledSum);
-    $('statSettledSub').textContent = formatNumber(settledN) + '건';
-    $('statOpen').textContent = won(total - settledSum);
+    $('statTotal').textContent = won(st.total);
+    $('statTotalSub').textContent = formatNumber(st.count) + '건';
+    $('statSettled').textContent = won(st.credit);
+    $('statSettledSub').textContent = settleAccumSub(st);
+    $('statOpen').textContent = won(st.balance);
     $('statOpenSub').textContent = formatNumber(openN) + '건';
   }
 
   /* ---------------- 정산(이체) 요약 바 ---------------- */
-  function monthDepositSum(month) {
-    var s = 0, i;
-    for (i = 0; i < state.deposits.length; i++) {
-      if (state.deposits[i].month === month) s += state.deposits[i].amount;
-    }
-    return s;
-  }
-
   function findDeposit(id) {
     for (var i = 0; i < state.deposits.length; i++) {
       if (state.deposits[i].id === id) return state.deposits[i];
@@ -3651,11 +3758,11 @@ function parseBackup(text) {
     $('sbTitle').textContent = scopeTitle(sc);
     $('sbTotal').textContent = won(st.total);
     $('sbTotalSub').textContent = st.count + '건';
-    $('sbDep').textContent = won(st.deposit);
-    $('sbDepSub').textContent = st.depositCount + '건';
+    $('sbDep').textContent = won(st.credit);
+    $('sbDepSub').textContent = settleAccumSub(st);
     $('sbBal').textContent = won(st.balance);
-    $('sbBalSub').textContent = st.balance > 0 ? '남음' : (st.balance < 0 ? '더 냈음' : (st.total ? '완료' : '기록 없음'));
-    $('sbBalWrap').className = 'sb-cell is-bal ' + (st.balance > 0 ? 'is-open' : (st.balance < 0 ? 'is-over' : 'is-done'));
+    $('sbBalSub').textContent = st.balance > 0 ? '남음' : (st.total ? '완료' : '기록 없음');
+    $('sbBalWrap').className = 'sb-cell is-bal ' + (st.balance > 0 ? 'is-open' : 'is-done');
     renderDepChips(sc.deposits);
   }
 
@@ -3923,45 +4030,23 @@ function parseBackup(text) {
     return !!v;
   }
 
-  /* 그 달 이체(입금) 누적이 총 청구액을 다 덮었는지 (잔액 <= 0) */
-  function monthCovered(month, total) {
-    var dep = monthDepositSum(month);
-    return dep > 0 && total > 0 && dep >= total - 0.5;
-  }
-
-  /* 달 머리글 배지 (v12)
-     - 이체가 모자라면 '잔액 …원', 더 냈으면 '이체가 더 많음'
-     - 이체 누적이 총 청구액 이상(잔액 0 이하)이면 '이체 완료'를 붙이지 않는다
-     - 그 달 항목이 모두 정산 완료이거나 이체로 다 갚았으면 '정산완료' */
-  function monthBadgeHtml(month, info) {
-    var html = '';
-    var dep = monthDepositSum(month);
-    var total = info ? info.total : 0;
-    if (dep) {
-      var bal = total - dep;
-      if (bal > 0) html += '<span class="m-bal is-open">잔액 ' + won(bal) + '</span>';
-      else if (bal < 0) html += '<span class="m-bal is-over">이체가 더 많음</span>';
-    }
-    var allSettled = !!info && info.count > 0 && info.settled === info.count;
-    if (allSettled || monthCovered(month, total)) {
-      html += '<span class="m-bal is-done">정산완료</span>';
-    }
-    return html;
+  /* 달 머리글 배지 (v12 → v17)
+     - 그 달에 정산이 하나도 없으면(행 체크 0 · 이체 기록 0) 아무 배지도 달지 않는다
+     - 남은 잔액이 있으면 '잔액 …원' 하나만
+     - 잔액이 0원 이하(다 갚았으면) '잔액' 배지를 지우고 '정산완료' 하나만
+     숫자는 그 달의 정산완료 누적(행 체크 + 이체 기록, 겹치면 한 번만)으로 낸다. */
+  function monthBadgeHtml(info) {
+    if (!info || info.credit <= 0) return '';
+    if (info.balance > 0) return '<span class="m-bal is-open">잔액 ' + won(info.balance) + '</span>';
+    return '<span class="m-bal is-done">정산완료</span>';
   }
 
   function renderAllView(items) {
     var html = '<table class="sheet">' + sheetCols() + sheetHeadHtml(true, allSelected(items)) + '<tbody>';
     var alt = 0, i, j;
     var auto = items.length > 250;   /* 4년치처럼 많으면 달을 접어 두고 시작 */
-    /* 달마다 청구 전체(검색·구분 필터와 무관)와 정산 완료 수 — 머리글 배지용 */
-    var fullMonth = {}, fm;
-    for (i = 0; i < state.items.length; i++) {
-      fm = state.items[i].month || '';
-      if (!fullMonth[fm]) fullMonth[fm] = { total: 0, count: 0, settled: 0 };
-      fullMonth[fm].total += state.items[i].amount;
-      fullMonth[fm].count++;
-      if (state.items[i].settled) fullMonth[fm].settled++;
-    }
+    /* 달마다의 정산 상태(청구 전체 기준 · 검색·구분 필터와 무관) — 머리글 배지용 */
+    var monthSettle = settleByMonth(state.items, state.deposits);
 
     if (state.filters.sort === 'card') {
       var cards = cardGroups(items);
@@ -3998,7 +4083,7 @@ function parseBackup(text) {
         html += '<span class="m-title">' + esc(monthTitle(mg.month)) + '</span>';
         for (j = 0; j < tags.length; j++) html += '<span class="tag-chip">' + esc(tags[j]) + '</span>';
         html += '<span class="m-meta">' + mg.items.length + '건 · ' + won(msum) + '</span>';
-        html += monthBadgeHtml(mg.month, fullMonth[mg.month]);
+        html += monthBadgeHtml(monthSettle[mg.month]);
         html += '<span class="m-act">';
         html += '<button type="button" class="g-chip' + (mgOn ? ' is-on' : '') + '" data-act="select-group" data-group="' + esc(key) + '"' + selBtnAttrs(mgOn) + '>선택</button>';
         html += '</span></div></td></tr>';
@@ -4241,6 +4326,50 @@ function parseBackup(text) {
     toast(flag ? sel.length + '건을 정산 완료로 표시했어요' : sel.length + '건을 미정산으로 되돌렸어요');
   }
 
+  /* v17: 행 하나의 [정산] 체크/해제.
+     체크할 때 그 달에 이미 입금·이체 기록이 있고 그 돈에 이 행이 들어갈 수 있으면
+     같은 돈이 두 번 더해지지 않도록 한 번 물어본다.
+     (그 달에서 '기존 기록에 포함'을 고르면 그 세션에서는 다시 묻지 않는다.) */
+  function toggleItemSettle(it) {
+    if (!it) return;
+    if (it.settled) { applyItemSettle(it, false); return; }
+    var m = it.month || '';
+    if (!state.dupQuiet[m] && settleCheckOverlap(state.items, state.deposits, m, it.amount) > 0) {
+      openDupAsk({ kind: 'check', month: m, itemId: it.id, amount: it.amount });
+      return;
+    }
+    applyItemSettle(it, true);
+  }
+
+  /* extraDeposit: '추가로 합산'을 골랐을 때 이 행 금액을 입금·이체 기록으로도 남긴다 */
+  function applyItemSettle(it, on, extraDeposit) {
+    var snap = pushUndo();
+    it.settled = !!on;
+    if (on && extraDeposit) pushDepositRecord(it.month || '', it.amount, '행 정산');
+    if (!on) dropAutoDeposit(it.month || '', it.amount);
+    markChanged();
+    renderAll();
+    settleUndo(snap);
+    toast(on ? '정산 완료로 표시했어요' : '미정산으로 되돌렸어요');
+  }
+
+  function pushDepositRecord(month, amount, memo) {
+    state.deposits.push({ id: uid(), month: month, date: '', amount: Math.round(amount), memo: memo || '' });
+  }
+
+  /* [정산] 체크를 풀 때 같이 넣었던 '행 정산' 기록도 하나 뺀다(직접 넣은 기록은 건드리지 않는다) */
+  function dropAutoDeposit(month, amount) {
+    var i, d;
+    for (i = state.deposits.length - 1; i >= 0; i--) {
+      d = state.deposits[i];
+      if (d.month === month && d.memo === '행 정산' && Math.abs(d.amount - amount) < 0.5) {
+        state.deposits.splice(i, 1);
+        return true;
+      }
+    }
+    return false;
+  }
+
   /* ---------------- 전체 초기화 ---------------- */
   function resetAll() {
     var snap = pushUndo();
@@ -4403,29 +4532,107 @@ function parseBackup(text) {
     state.depositId = null;
   }
 
+  function depositDraft() {
+    return {
+      month: $('dpMonth').value || '',
+      amount: parseAmount($('dpAmount').value),
+      date: /^\d{4}-\d{2}-\d{2}$/.test($('dpDate').value) ? $('dpDate').value : '',
+      memo: String($('dpMemo').value || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '').slice(0, 40)
+    };
+  }
+
   function saveDeposit() {
-    var month = $('dpMonth').value || '';
-    var amount = parseAmount($('dpAmount').value);
+    var draft = depositDraft();
     var err = $('dpError');
-    if (!/^\d{4}-\d{2}$/.test(month)) { err.textContent = '월을 골라 주세요.'; err.hidden = false; return; }
-    if (amount === null || amount <= 0) { err.textContent = '금액을 숫자로 넣어 주세요.'; err.hidden = false; return; }
-    var date = /^\d{4}-\d{2}-\d{2}$/.test($('dpDate').value) ? $('dpDate').value : '';
-    var memo = String($('dpMemo').value || '').replace(/\s+/g, ' ').replace(/^\s+|\s+$/g, '').slice(0, 40);
+    if (!/^\d{4}-\d{2}$/.test(draft.month)) { err.textContent = '월을 골라 주세요.'; err.hidden = false; return; }
+    if (draft.amount === null || draft.amount <= 0) { err.textContent = '금액을 숫자로 넣어 주세요.'; err.hidden = false; return; }
     var cur = state.depositId ? findDeposit(state.depositId) : null;
+    /* v17: 새 기록인데 그 달에 이미 정산 체크된 행이 있거나 합산하면 총 청구액을 넘으면 한 번 묻는다 */
+    if (!cur && depositAskReason(state.items, state.deposits, draft.month, draft.amount)) {
+      openDupAsk({ kind: 'deposit', month: draft.month, amount: draft.amount, draft: draft });
+      return;
+    }
+    commitDeposit(draft, cur);
+    toast(cur ? '이체 기록을 고쳤어요' : '이체 기록을 넣었어요');
+  }
+
+  function commitDeposit(draft, cur) {
+    if (cur === undefined) cur = state.depositId ? findDeposit(state.depositId) : null;
     var snap = pushUndo();
     if (cur) {
-      cur.month = month;
-      cur.amount = Math.round(amount);
-      cur.date = date;
-      cur.memo = memo;
+      cur.month = draft.month;
+      cur.amount = Math.round(draft.amount);
+      cur.date = draft.date;
+      cur.memo = draft.memo;
     } else {
-      state.deposits.push({ id: uid(), month: month, amount: Math.round(amount), date: date, memo: memo });
+      state.deposits.push({ id: uid(), month: draft.month, amount: Math.round(draft.amount), date: draft.date, memo: draft.memo });
     }
     closeDeposit();
     markChanged();
     renderAll();
     settleUndo(snap);
-    toast(cur ? '이체 기록을 고쳤어요' : '이체 기록을 넣었어요');
+  }
+
+  /* ---------------- v17: 중복 합산 확인 창 ---------------- */
+  /* 이미 있는 기록과 같은 돈이 두 번 더해질 수 있을 때만 뜨다.
+     일반 흐름(입금 기록이 없는 달에서 행을 하나씩 체크/해제)에서는 뜨지 않는다. */
+  function openDupAsk(payload) {
+    state.dupAsk = payload;
+    var g = settleOfMonth(payload.month, state.items, state.deposits);
+    var title = $('dupTitle'), note = $('dupNote');
+    if (payload.kind === 'check') {
+      title.textContent = '이미 입금·이체 기록이 있는 달이에요';
+      note.innerHTML = '<b>' + esc(monthTitle(payload.month)) + '</b>에는 이미 입금·이체 기록이 <b>' + won(g.deposit) +
+        '</b>, 정산 체크된 행이 <b>' + won(g.checked) + '</b> 있어요.<br>' +
+        '이 행 <b>' + won(payload.amount) + '</b>을(를) 어떻게 볼까요?<br>' +
+        '· <b>기존 기록에 포함</b> — 이체 기록에 이미 들어 있는 돈으로 보고, 누적은 겹치지 않게 한 번만 세요.<br>' +
+        '· <b>추가로 합산</b> — 이 행 금액을 이체 기록으로도 남겨 누적에 더해요.';
+      $('dupInclude').textContent = '기존 기록에 포함';
+      $('dupAdd').textContent = '추가로 합산';
+    } else {
+      title.textContent = '이미 정산한 행이 있는 달이에요';
+      note.innerHTML = '<b>' + esc(monthTitle(payload.month)) + '</b>에는 이미 정산 체크된 행이 <b>' + won(g.checked) + '</b>' +
+        (g.deposit ? ', 입금·이체 기록이 <b>' + won(g.deposit) + '</b>' : '') + ' 있어요.<br>' +
+        '넣으려는 <b>' + won(payload.amount) + '</b>을(를) 어떻게 볼까요?<br>' +
+        '· <b>기존 정산에 포함</b> — 그 돈은 행 체크로 이미 들어 있으니 이체 기록을 새로 넣지 않아요.<br>' +
+        '· <b>추가로 합산</b> — 이체 기록으로 따로 남겨 누적에 더해요.';
+      $('dupInclude').textContent = '기존 정산에 포함';
+      $('dupAdd').textContent = '추가로 합산';
+    }
+    $('dupModal').hidden = false;
+  }
+
+  function closeDupAsk() {
+    state.dupAsk = null;
+    $('dupModal').hidden = true;
+  }
+
+  /* mode: 'include' (같은 돈으로 보기) · 'add' (따로 더하기) */
+  function answerDupAsk(mode) {
+    var ask = state.dupAsk;
+    closeDupAsk();
+    if (!ask) return;
+    if (ask.kind === 'check') {
+      var it = findItem(ask.itemId);
+      if (!it) return;
+      if (mode === 'include') state.dupQuiet[ask.month] = 'include';
+      var snap = pushUndo();
+      it.settled = true;
+      if (mode === 'add') pushDepositRecord(it.month || '', it.amount, '행 정산');
+      markChanged();
+      renderAll();
+      settleUndo(snap);
+      toast(mode === 'add' ? '정산 완료로 표시하고 이체 기록도 남겼어요' : '기존 기록에 포함된 정산으로 표시했어요');
+      return;
+    }
+    /* 입금·이체 기록 */
+    closeDeposit();
+    if (mode === 'add') {
+      commitDeposit(ask.draft, null);
+      toast('이체 기록을 넣었어요');
+    } else {
+      toast('이미 체크된 정산에 들어 있는 돈으로 보고 이체 기록은 넣지 않았어요');
+    }
   }
 
   function removeDeposit(id) {
@@ -5689,6 +5896,12 @@ function parseBackup(text) {
     });
     $('dpAmount').addEventListener('keydown', function (e) { if (e.key === 'Enter') saveDeposit(); });
 
+    /* v17: 중복 합산 확인 창 */
+    $('dupInclude').addEventListener('click', function () { answerDupAsk('include'); });
+    $('dupAdd').addEventListener('click', function () { answerDupAsk('add'); });
+    $('dupCancel').addEventListener('click', closeDupAsk);
+    $('dupModal').addEventListener('click', function (e) { if (e.target === this) closeDupAsk(); });
+
     /* 보기 전환 */
     var vtabs = document.querySelectorAll('.view-tab');
     for (i = 0; i < vtabs.length; i++) {
@@ -5821,7 +6034,8 @@ function parseBackup(text) {
       renderStats();
       renderBars();
       renderMonthPicker();
-      if (field === 'date' || field === 'month' || field === 'cat') renderList();
+      /* v17: 금액을 고치면 그 달 정산완료 누적·잔액 배지도 따라오므로 목록을 다시 그린다 */
+      if (field === 'date' || field === 'month' || field === 'cat' || field === 'amount') renderList();
       if (field === 'desc' || field === 'card') renderCardDatalist();
       settleUndo(snap);
     });
@@ -5856,13 +6070,7 @@ function parseBackup(text) {
       if (act === 'del') { deleteItem(id); return; }
       if (act === 'toggle-settle') {
         var stIt = findItem(id);
-        if (stIt) {
-          var stSnap = pushUndo();
-          stIt.settled = !stIt.settled;
-          markChanged(); renderAll();
-          settleUndo(stSnap);
-          toast(stIt.settled ? '정산 완료로 표시했어요' : '미정산으로 되돌렸어요');
-        }
+        if (stIt) toggleItemSettle(stIt);
         return;
       }
       if (act === 'toggle-group') {
@@ -6033,6 +6241,7 @@ function parseBackup(text) {
     $('modal').hidden = true;
     $('itemModal').hidden = true;
     $('depModal').hidden = true;
+    $('dupModal').hidden = true;
     markClean();
     wire();
   }
