@@ -647,7 +647,7 @@ body.is-exited { overflow: hidden; }
 
     <div id="panel-paste" class="tabpanel">
       <label class="sr-only" for="pasteInput">지출 내역 텍스트</label>
-      <textarea id="pasteInput" rows="5" spellcheck="false" placeholder="2026.11월&#10;&#10;우카새뜸초 24,000&#10;현카페스츄리 23,300&#10;11/27 점심 김치찌개 9000원"></textarea>
+      <textarea id="pasteInput" rows="5" spellcheck="false" placeholder="2026.11월&#10;&#10;우카OO마트 24,000&#10;현카OO베이커리 23,300&#10;11/27 점심 김치찌개 9000원"></textarea>
       <div class="btnrow">
         <button type="button" class="btn primary" id="parseBtn">내역 인식하기</button>
         <button type="button" class="btn ghost small" id="sampleBtn">예시</button>
@@ -754,7 +754,7 @@ body.is-exited { overflow: hidden; }
     </div>
 
     <div id="descTools" class="desc-tools" hidden>
-      <input type="search" id="descQuery" placeholder="품목 키워드로 모아 보기 (예: 일쓰봉)" aria-label="품목 키워드" autocomplete="off">
+      <input type="search" id="descQuery" placeholder="품목 키워드로 모아 보기 (예: OO문구)" aria-label="품목 키워드" autocomplete="off">
       <div class="desc-result" id="descResult"></div>
     </div>
 
@@ -785,7 +785,7 @@ body.is-exited { overflow: hidden; }
 
   <details class="card more" id="aliasCard">
     <summary>카드 약어</summary>
-    <p class="hint">내역 앞 약어를 카드 이름으로 나눠 읽어요. 예) <b>우카새뜸초</b> → 우리카드 / 새뜸초</p>
+    <p class="hint">내역 앞 약어를 카드 이름으로 나눠 읽어요. 예) <b>우카OO마트</b> → 우리카드 / OO마트</p>
     <div id="aliasList" class="alias-list"></div>
     <div class="btnrow">
       <button type="button" class="btn ghost small" id="aliasAdd">+ 약어 추가</button>
@@ -1023,7 +1023,7 @@ body.is-exited { overflow: hidden; }
 var CATEGORIES = ['식비', '카페/간식', '쇼핑/생활', '교통/주유', '통신/구독', '의료/건강', '기타'];
 
 var CATEGORY_RULES = [
-  ['카페/간식', ['스타벅스', '투썸', '이디야', '메가커피', '컴포즈', '커피', '카페', '베이커리', '빵', '파리바게', '뚜레쥬르', '던킨', '도넛', '배스킨', '베스킨', '아이스크림', '디저트', '주스', '쥬스', '스무디', '버블티', '공차', '간식', '쿠키', '와플', '크로플', '페이스트리', '페스츄리', '케이크', '마카롱', '편의점', 'gs25', 'cu', '세븐일레븐', '이마트24']],
+  ['카페/간식', ['스타벅스', '투썸', '이디야', '메가커피', '컴포즈', '커피', '카페', '베이커리', '빵', '파리바게', '뚜레쥬르', '던킨', '도넛', '배스킨', '베스킨', '아이스크림', '디저트', '주스', '쥬스', '스무디', '버블티', '공차', '간식', '쿠키', '와플', '크로플', '페이스트리', '케이크', '마카롱', '편의점', 'gs25', 'cu', '세븐일레븐', '이마트24']],
   ['식비', ['김치찌개', '된장찌개', '부대찌개', '국밥', '백반', '분식', '김밥', '라면', '떡볶이', '치킨', '피자', '버거', '햄버거', '맥도날드', '롯데리아', '서브웨이', '샐러드', '삼겹살', '갈비', '초밥', '스시', '중국집', '짜장', '짬뽕', '마라탕', '쌀국수', '냉면', '칼국수', '돈까스', '돈가스', '우동', '식당', '식사', '점심', '저녁', '아침', '배달', '배민', '배달의민족', '요기요', '쿠팡이츠', '땡겨요', '급식', '구내식당', '반찬', '정육', '생수', '과일', '채소', '커리', '파스타', '쌀', '계란', '두부', '김치', '막걸리', '소주', '맥주', '와인', '술집']],
   ['교통/주유', ['택시', '카카오t', '카카오택시', '주유', '주유소', 'gs칼텍스', 's-oil', '에쓰오일', 'sk에너지', '현대오일뱅크', '오일뱅크', '지하철', '버스', 'ktx', 'srt', '기차', '주차', '하이패스', '통행료', '티머니', '고속버스', '시외버스', '렌터카', '교통카드', '정기권']],
   ['통신/구독', ['통신', 'skt', 'kt', 'lgu', 'lg유플러스', '유플러스', '알뜰폰', '인터넷', '와이파이', '휴대폰', '요금제', '넷플릭스', '유튜브', 'youtube', '스포티파이', 'spotify', '쿠팡플레이', '왓챠', '티빙', '웨이브', '디즈니', '구독', '멤버십', 'chatgpt', 'claude', '노션', 'notion', 'adobe', '어도비', '정기결제', '자동결제', '아이클라우드', 'icloud', '밀리의서재']],
@@ -4771,7 +4771,7 @@ function parseBackup(text) {
   }
 
   /* 같은 (월|날짜|금액|내역) 항목 찾기 — 이미 저장된 내역의 정산 상태를 맞출 때.
-     파일 안의 같은 줄(예: 26.04 막걸리 1,430 두 줄)은 하나씩 짝이 맞도록 index·cursor로 나눠 준다. */
+     파일 안의 같은 줄(예: 26.04 OO분식 1,430 두 줄)은 하나씩 짝이 맞도록 index·cursor로 나눠 준다. */
   function itemBuckets(items) {
     var idx = {}, i, k;
     for (i = 0; i < items.length; i++) {
@@ -5529,12 +5529,12 @@ function parseBackup(text) {
       $('pasteInput').value = [
         '2026.11월 생활비',
         '',
-        '우카새뜸초 24,000',
-        '우카새뜸초 4,250',
-        '현카채아유산균 70,350',
-        '롯카막걸리일쓰봉 4,440',
-        '현카페스츄리 23,300',
-        '농카일쓰봉 16,200'
+        '우카OO마트 24,000',
+        '우카OO문구 4,250',
+        '현카OO약국 70,350',
+        '롯카OO편의점 4,440',
+        '현카OO베이커리 23,300',
+        '농카OO문구 16,200'
       ].join('\n');
       $('pasteInput').focus();
     });
