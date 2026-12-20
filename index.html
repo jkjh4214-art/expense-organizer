@@ -807,7 +807,7 @@ body.is-exited { overflow: hidden; }
       <li><b>정산완료 누적·남은 잔액</b> — <b>정산완료 누적</b>은 <b>행의 [정산] 체크 금액</b>과 <b>입금·이체 기록 금액</b>을 함께 보되, 같은 돈이 양쪽에 있으면 <b>한 번만</b> 세요(둘 중 큰 금액, 총 청구액을 넘지 않음). 그래서 행을 체크하거나 풀고, 정산된 행의 금액을 고치거나, 행을 넣고 지우면 <b>정산완료 누적</b>과 <b>남은 잔액</b>(총 청구액 − 정산완료 누적)이 바로 함께 바뀌어요. <b>+ 입금·이체 기록</b>으로 금액·날짜·메모를 넣어도 그 달 잔액이 바로 줄어요. 행의 <b>정산</b> 칸은 행별 완료 표시이고, 정산 날짜는 날짜 칸을 눌러 남겨요.</li>
       <li><b>중복 확인</b> — 이미 입금·이체 기록이 있는 달에서 행 <b>정산</b>을 체크하거나, 이미 정산한 행이 있는 달에 이체 기록을 넣으려 하면 같은 돈이 두 번 더해질 수 있어 한 번 물어봐요. <b>기존 기록에 포함</b>을 고르면 누적을 늘리지 않고, <b>추가로 합산</b>을 고르면 그 금액만큼 더해요. 입금 기록이 없는 달에서 행을 하나씩 체크할 때는 묻지 않고 바로 바뀌어요.</li>
       <li><b>달 머리글 배지</b> — 그 달에 정산이 하나라도 있으면 머리글에 <b>잔액 …원</b>이 보이고, 잔액이 0원이 되면 <b>잔액</b> 배지는 지워지고 <b>정산완료</b>만 남아요. 정산을 하나라도 풀거나 미정산 항목을 넣으면 다시 <b>잔액 …원</b>이 나와요.</li>
-      <li><b>달 접기</b> — 달 머리글을 누르면 그 달 내역이 접히거나 펼쳐져요. 4년치처럼 많으면 달을 눌러 하나씩 보세요.</li>
+      <li><b>달 접기</b> — 붙여넣기·엑셀·CSV로 등록하면 가장 최근 달까지 모든 달이 접힌 채로 보여요. 달 머리글(▸)을 누르면 그 달 내역이 펼쳐지고, 다시 누르면 접혀요. 4년치처럼 내역이 많으면 열었을 때도 모두 접혀 있어요.</li>
       <li><b>날짜</b> — 날짜가 없으면 오늘, 월 머리글 아래면 그 달로 넣어요.</li>
       <li><b>금액</b> — <code>4,500</code> · <code>9000원</code> · <code>₩28,700</code>을 읽고, 전화번호·카드번호·시간은 금액으로 보지 않아요. 금액 뒤 <code>(10,000-2,000 부분환불)</code>·<code>(15,000-3,000 부분취소)</code>처럼 괄호로 적은 부가설명은 건너뛰고 앞의 최종 금액만 읽어요. 이때 괄호 안 <code>원래 금액-차감 금액</code>을 계산해 앞의 금액과 다르면 <b>확인 창</b>을 띄워 적은 금액과 괄호 계산값 중에서 고르게 해요.</li>
       <li><b>금액 확인</b> — 금액이 0원이거나 너무 크거나(1,000만원 이상) 너무 작거나(100원 미만), 금액을 못 찾은 줄, 한 줄에 숫자가 여럿이거나 수량·단위(만원·달러)가 섞인 줄은 그냥 넣지 않고 <b>확인 창</b>을 띄워요. 그 창에서 금액을 고치거나 그 줄을 빼고 반영할 수 있어요.</li>
@@ -3183,6 +3183,7 @@ function parseBackup(text) {
     selected: {},
     expanded: {},
     collapsed: {},
+    collapseAll: false,   /* v19: 업로드·등록 직후에는 가장 최근 달까지 모든 달을 접어 둔다 */
     depOpen: false,
     groupIndex: {},
     descQuery: '',
@@ -3395,6 +3396,8 @@ function parseBackup(text) {
     state.items = JSON.parse(snap.items);
     state.deposits = JSON.parse(snap.deposits);
     state.aliases = JSON.parse(snap.aliases);
+    /* v19: 방금 한 동작(업로드 포함)을 되돌렸으면 접힘 기본값도 되돌린다 */
+    state.collapseAll = false;
     /* 되살린 목록에 없는 선택은 풀어 둔다 */
     var keep = {}, j, id;
     for (j = 0; j < state.items.length; j++) keep[state.items[j].id] = 1;
@@ -3954,6 +3957,7 @@ function parseBackup(text) {
 
   function monthsChanged() {
     state.collapsed = {};
+    state.collapseAll = false;
     state.depOpen = false;
     renderMonthPicker();
     renderList();
@@ -4111,10 +4115,13 @@ function parseBackup(text) {
     return out;
   }
 
-  /* 자동으로 접힌 상태(많을 때)와 사용자가 직접 접은 상태를 구분한다 */
-  function collapseOf(key, idx, auto) {
+  /* 자동으로 접힌 상태(많을 때)와 사용자가 직접 접은 상태를 구분한다.
+     v19: 예전에는 auto 일 때 첫 달(idx 0 = 가장 최근 달)만 펼쳐 둬서 업로드 후 마지막 달이 열려 있었다.
+     이제 auto 이거나 업로드·등록 직후(collapseAll)면 가장 최근 달까지 모든 달을 접어 둔다.
+     사용자가 머리글을 눌러 펼친 달은 state.collapsed[key] === false 로 남아 일반 클릭·체크에서도 유지된다. */
+  function collapseOf(key, auto) {
     var v = state.collapsed[key];
-    if (v === undefined) return !!auto && idx > 0;
+    if (v === undefined) return !!auto || !!state.collapseAll;
     return !!v;
   }
 
@@ -4132,7 +4139,7 @@ function parseBackup(text) {
   function renderAllView(items) {
     var html = '<table class="sheet">' + sheetCols() + sheetHeadHtml(true, allSelected(items)) + '<tbody>';
     var alt = 0, i, j;
-    var auto = items.length > 250;   /* 4년치처럼 많으면 달을 접어 두고 시작 */
+    var auto = items.length > 250;   /* 4년치처럼 많으면 달을 접어 두고 시작(가장 최근 달까지 모두 접힘) */
     /* 달마다의 정산 상태(청구 전체 기준 · 검색·구분 필터와 무관) — 머리글 배지용 */
     var monthSettle = settleByMonth(state.items, state.deposits);
 
@@ -4141,7 +4148,7 @@ function parseBackup(text) {
       for (i = 0; i < cards.length; i++) {
         var cg = cards[i];
         var ckey = 'cardgrp::' + cg.card;
-        var ccol = collapseOf(ckey, i, auto);
+        var ccol = collapseOf(ckey, auto);
         var cgIds = idsOf(cg.items);
         var cgOn = idsAllSelected(cgIds);
         state.groupIndex[ckey] = { ids: cgIds, label: cg.card, collapsed: ccol };
@@ -4161,7 +4168,7 @@ function parseBackup(text) {
         var mg = months[i];
         var key = 'month::' + mg.month;
         var msum = sumAmount(mg.items);
-        var col = collapseOf(key, i, auto);
+        var col = collapseOf(key, auto);
         var mgIds = idsOf(mg.items);
         var mgOn = idsAllSelected(mgIds);
         state.groupIndex[key] = { ids: mgIds, label: monthTitle(mg.month), collapsed: col };
@@ -4465,6 +4472,7 @@ function parseBackup(text) {
     state.deposits = [];
     state.selected = {};
     state.collapsed = {};
+    state.collapseAll = false;
     state.depOpen = false;
     state.filters.allMonths = true;
     state.filters.months = [];
@@ -5183,8 +5191,11 @@ function parseBackup(text) {
     state.syncSettled = true;
     if ($('syncSettledWrap')) $('syncSettledWrap').hidden = true;
     if (!wasLedger) $('pasteInput').value = '';
+    /* v19: 붙여넣기·엑셀·CSV 로 무엇을 등록하든 직후에는 모든 달을 접어 둔다 */
+    state.collapsed = {};
+    state.collapseAll = true;
     renderAll();
-    if (!wasLedger) { toast(added + '건 등록했어요'); return; }
+    if (!wasLedger) { toast(added + '건 등록했어요 · 달 머리글을 누르면 펼쳐져요'); return; }
     var msg = formatNumber(added) + '건 등록';
     if (depN) msg += ' · 이체 ' + formatNumber(depN) + '건 반영';
     if (synced) msg += ' · 이미 있던 ' + formatNumber(synced) + '건 정산 맞춤';
@@ -5645,6 +5656,7 @@ function parseBackup(text) {
     if (res.data.aliases.length) state.aliases = upgradeAliases(res.data.aliases, ALIAS_VERSION).list;
     state.selected = {};
     state.collapsed = {};
+    state.collapseAll = false;
     state.expanded = {};
     state.depOpen = false;
     renderAliasList();
