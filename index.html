@@ -225,6 +225,10 @@ textarea:focus, input:focus, select:focus {
 .amt-chk input { width: 16px; height: 16px; accent-color: var(--accent); margin: 0; }
 .amt-line { font-size: 11.5px; color: #111827; word-break: break-all; }
 .amt-why { font-size: 10.5px; color: #b45309; margin-top: 1px; }
+/* v18: 괄호 검산 후보 단추(적은 금액 / 괄호 계산값) */
+.amt-cands { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 4px; }
+.amt-cand { font: inherit; font-size: 10.5px; line-height: 1.3; padding: 2px 7px; border-radius: 999px; border: 1px solid #bfdbfe; background: #eff6ff; color: #1d4ed8; cursor: pointer; }
+.amt-cand.is-on { background: #1d4ed8; border-color: #1d4ed8; color: #fff; }
 .amt-row .a-amount { font-size: 11.5px; padding: 4px 5px; text-align: right; }
 .desc-tools { margin-top: 6px; background: #f8fafc; border: 1px solid var(--line-soft); border-radius: 7px; padding: 7px; }
 .desc-result { font-size: 12px; color: #3d4451; margin-top: 5px; }
@@ -797,7 +801,7 @@ body.is-exited { overflow: hidden; }
     <summary>이렇게 읽어요</summary>
     <ul>
       <li><b>월 머리글</b> — <code>2026.11월</code>, <code>2026-11</code>, <code>11월</code> 줄 아래 내역은 그 달로 묶어요. 뒤에 붙은 <code>생활비</code> 같은 말은 태그로 붙이지 않아요.</li>
-      <li><b>카드 약어</b> — <code>우카</code>·<code>현카</code>·<code>롯카</code>·<code>농카</code> 등을 카드 이름으로 바꾸고 내역명만 남겨요. 엑셀에서 쓰던 <code>국체카</code>·<code>공카</code>·<code>복카</code>·<code>정카</code>·<code>우리은행현금</code>·<code>토스우리은행</code>·<code>우리은행</code>도 같이 읽어요. <code>여민전</code>(<code>여민전카드</code>)은 카드가 <b>여민전</b>으로, <code>온누리개인용돈</code>으로 시작하는 줄은 카드가 <b>온누리개인용돈</b>으로 들어가요(예: <code>온누리개인용돈마트 22,000</code> → 카드 온누리개인용돈 / 내역 마트).</li>
+      <li><b>카드 약어</b> — <code>우카</code>·<code>현카</code>·<code>롯카</code>·<code>농카</code> 등을 카드 이름으로 바꾸고 내역명만 남겨요. 엑셀에서 쓰던 <code>국체카</code>·<code>공카</code>·<code>복카</code>·<code>정카</code>·<code>우리은행현금</code>·<code>토스우리은행</code>·<code>우리은행</code>도 같이 읽어요. <code>여민전</code>(<code>여민전카드</code>)은 카드가 <b>여민전</b>으로, <code>온누리개인용돈</code>으로 시작하는 줄은 카드가 <b>온누리개인용돈</b>으로 들어가요(예: <code>온누리개인용돈마트 22,000</code> → 카드 온누리개인용돈 / 내역 마트). <code>자투리계좌</code>·<code>자투리</code>는 <b>자투리계좌</b>로, <code>온통대전개인용돈</code>은 <b>개인용돈</b>으로 묶어요.</li>
       <li><b>대여·상환 장 엑셀</b> — <code>22.07</code>·<code>26.05</code>처럼 달 이름이 붙은 시트가 여러 개인 파일은 시트마다 <b>항목</b>·<b>금액</b> 두 열로 그 달 항목을 넣어요. 빈 시트와 소계·합계만 있는 줄은 건너뛰고, 달마다 시트에 적힌 합계와 맞는지 미리보기에 보여줘요.</li>
       <li><b>시트에 적힌 이체·완료</b> — 소계 옆의 <code>26.07.21 일부 이체</code>·<code>26.09.22 이체완료</code>·<code>26.10.21 잔액 이체</code>에서 금액과 날짜를 읽어 그 달 <b>정산완료 누적</b>에 넣고, 소계 수식(<code>=SUM(D3:D24)</code>)이 가리키는 행만 <b>정산</b>으로 표시해요. 머리글에 <b>전체완료</b>(<b>완료</b>)와 날짜가 있으면 그 달 전부를 정산으로 하고, 남은 금액은 완료 날짜의 이체로 채워 잔액을 0으로 맞춰요. <code>일부취소</code>·<code>취소</code> 메모는 이체로 보지 않아요.</li>
       <li><b>정산완료 누적·남은 잔액</b> — <b>정산완료 누적</b>은 <b>행의 [정산] 체크 금액</b>과 <b>입금·이체 기록 금액</b>을 함께 보되, 같은 돈이 양쪽에 있으면 <b>한 번만</b> 세요(둘 중 큰 금액, 총 청구액을 넘지 않음). 그래서 행을 체크하거나 풀고, 정산된 행의 금액을 고치거나, 행을 넣고 지우면 <b>정산완료 누적</b>과 <b>남은 잔액</b>(총 청구액 − 정산완료 누적)이 바로 함께 바뀌어요. <b>+ 입금·이체 기록</b>으로 금액·날짜·메모를 넣어도 그 달 잔액이 바로 줄어요. 행의 <b>정산</b> 칸은 행별 완료 표시이고, 정산 날짜는 날짜 칸을 눌러 남겨요.</li>
@@ -805,7 +809,7 @@ body.is-exited { overflow: hidden; }
       <li><b>달 머리글 배지</b> — 그 달에 정산이 하나라도 있으면 머리글에 <b>잔액 …원</b>이 보이고, 잔액이 0원이 되면 <b>잔액</b> 배지는 지워지고 <b>정산완료</b>만 남아요. 정산을 하나라도 풀거나 미정산 항목을 넣으면 다시 <b>잔액 …원</b>이 나와요.</li>
       <li><b>달 접기</b> — 달 머리글을 누르면 그 달 내역이 접히거나 펼쳐져요. 4년치처럼 많으면 달을 눌러 하나씩 보세요.</li>
       <li><b>날짜</b> — 날짜가 없으면 오늘, 월 머리글 아래면 그 달로 넣어요.</li>
-      <li><b>금액</b> — <code>4,500</code> · <code>9000원</code> · <code>₩28,700</code>을 읽고, 전화번호·카드번호·시간은 금액으로 보지 않아요.</li>
+      <li><b>금액</b> — <code>4,500</code> · <code>9000원</code> · <code>₩28,700</code>을 읽고, 전화번호·카드번호·시간은 금액으로 보지 않아요. 금액 뒤 <code>(10,000-2,000 부분환불)</code>·<code>(15,000-3,000 부분취소)</code>처럼 괄호로 적은 부가설명은 건너뛰고 앞의 최종 금액만 읽어요. 이때 괄호 안 <code>원래 금액-차감 금액</code>을 계산해 앞의 금액과 다르면 <b>확인 창</b>을 띄워 적은 금액과 괄호 계산값 중에서 고르게 해요.</li>
       <li><b>금액 확인</b> — 금액이 0원이거나 너무 크거나(1,000만원 이상) 너무 작거나(100원 미만), 금액을 못 찾은 줄, 한 줄에 숫자가 여럿이거나 수량·단위(만원·달러)가 섞인 줄은 그냥 넣지 않고 <b>확인 창</b>을 띄워요. 그 창에서 금액을 고치거나 그 줄을 빼고 반영할 수 있어요.</li>
       <li><b>정산 표시</b> — 표에서 행을 체크하면 아래 합계가 바로 계산되고, <b>정산</b> 칸을 누르면 완료로 바뀌어요.</li>
       <li><b>카드순</b> — 정렬에서 <b>카드순</b>을 고르거나 표의 <b>카드</b> 글자를 누르면 같은 카드끼리 모여요.</li>
@@ -1060,7 +1064,15 @@ var V7_ALIAS_ADDITIONS = [
   ['토스우리은행', '토스우리은행'],
   ['우리은행', '우리은행']
 ];
-var ALIAS_VERSION = 7;
+
+/* v8: 자주 쓰는 카드 약어 — 긴 약어를 앞에 둔다.
+   '자투리계좌'가 '자투리'보다, '온통대전개인용돈'이 '개인용돈'보다 먼저 매칭되게 한다. */
+var V8_ALIAS_ADDITIONS = [
+  ['자투리계좌', '자투리계좌'],
+  ['자투리', '자투리계좌'],
+  ['온통대전개인용돈', '개인용돈']
+];
+var ALIAS_VERSION = 8;
 
 /* 카드 약어 기본값 : [약어, 카드 이름] */
 var DEFAULT_CARD_ALIASES = [
@@ -1085,7 +1097,7 @@ var DEFAULT_CARD_ALIASES = [
   /* 지역화폐는 각각의 이름으로 남긴다 (v6) — 사용자는 여민전과 온누리개인용돈만 쓴다 */
   ['여민전', '여민전'],
   ['온누리개인용돈', '온누리개인용돈']
-].concat(V7_ALIAS_ADDITIONS);
+].concat(V8_ALIAS_ADDITIONS).concat(V7_ALIAS_ADDITIONS);
 
 /* 지역화폐 카드 이름의 표준 표기 — 여민전은 여민전, 온누리개인용돈은 온누리개인용돈 (v6) */
 var LOCAL_CARD_NAMES = [
@@ -1104,8 +1116,10 @@ var TRIVIAL_WORDS = {
   'krw': 1, '누적': 1, '잔액': 1, '포인트': 1, '합계': 1, '총계': 1
 };
 
+/* v18: '오케이캐시백다이소'처럼 가맹점 이름 안에 들어간 '캐시백'은 지출 줄이므로
+   앞뒤가 낱말 경계일 때만(단독 '캐시백'·'캐시백 적립') 지출이 아닌 줄로 본다. */
 var SKIP_RULES = [
-  { re: /누적|잔액|잔여|한도|이용가능|사용가능|승인취소|결제취소|취소|환불|입금|충전|캐시백|포인트\s*적립/, why: '잔액·취소·입금 등 지출이 아닌 줄' }
+  { re: /누적|잔액|잔여|한도|이용가능|사용가능|승인취소|결제취소|취소|환불|입금|충전|(^|[\s(\[·:\-])캐시백(\s|$|적립|[)\]}])|포인트\s*적립/, why: '잔액·취소·입금 등 지출이 아닌 줄' }
 ];
 
 var HEADER_KEYS = {
@@ -1161,9 +1175,38 @@ function maskNoise(s) {
   return t;
 }
 
+/* v18: 금액 뒤에 붙은 괄호 부가설명 — 예: 109,125(130,950-21,825 한끼분환불),
+   18,000(24,000-6,000부분취소). 괄호 안에 '원래 금액-차감 금액'이 적혀 있으면
+   앞의 최종 금액만 지출로 읽고, 괄호 안 글자(취소·환불)와 숫자는 건너뛰지도 금액으로 세지도 않는다. */
+function splitTrailingNote(line) {
+  var s = String(line === null || line === undefined ? '' : line);
+  var m = s.match(/^([\s\S]*\S)\s*\(([^()]*)\)\s*$/);
+  if (!m) return { main: s, note: '' };
+  var main = m[1], note = m[2];
+  if (!/\d[\d,]*\s*[-–—−]\s*\d[\d,]*/.test(note)) return { main: s, note: '' };
+  if (!/(?:\d{1,3}(?:,\d{3})+|\d+)\s*(?:원|₩|￦)?\s*$/.test(main)) return { main: s, note: '' };
+  return { main: main.replace(/\s+$/, ''), note: note };
+}
+
+/* v18: 괄호 부가설명 안의 '원래 금액 - 차감 금액'을 실제로 계산한다.
+   예: '130,950-21,825 한끼분환불' → { a:130950, b:21825, expected:109125 }. '원' 표시·음수·쉼표·
+   여러 가지 뺄셈표(- – — −)를 읽는다. '11-27'처럼 날짜로 보이는 짧은 숫자 뺄셈은 계산하지 않는다. */
+function noteCalcOf(note) {
+  var s = String(note === null || note === undefined ? '' : note);
+  var m = s.match(/(-?\d[\d,]*(?:\.\d+)?)\s*원?\s*[-–—−]\s*(-?\d[\d,]*(?:\.\d+)?)\s*원?/);
+  if (!m) return null;
+  var aRaw = m[1], bRaw = m[2];
+  var a = parseFloat(aRaw.replace(/,/g, ''));
+  var b = parseFloat(bRaw.replace(/,/g, ''));
+  if (!isFinite(a) || !isFinite(b)) return null;
+  if (aRaw.indexOf(',') < 0 && bRaw.indexOf(',') < 0 && a >= 1 && a <= 31 && b >= 1 && b <= 31) return null;
+  var expected = Math.round((a - b) * 100) / 100;
+  return { a: a, b: b, expected: expected, text: formatNumber(a) + ' - ' + formatNumber(b) };
+}
+
 /* ---------- 금액 ---------- */
 function extractAmount(line) {
-  var masked = maskNoise(cleanLine(line));
+  var masked = maskNoise(splitTrailingNote(cleanLine(line)).main);
   var re = /(-?)\s*(?:₩|￦|krw)?\s*(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*(원|₩|￦|krw)?/gi;
   var m, marked = null, comma = null, plain = null;
   while ((m = re.exec(masked)) !== null) {
@@ -1271,7 +1314,7 @@ function parseCellDate(v, today) {
 
 /* ---------- 내역명/카드 분리 ---------- */
 function stripForDesc(line, amt) {
-  var s = maskNoise(cleanLine(line));
+  var s = maskNoise(splitTrailingNote(cleanLine(line)).main);
   s = s.replace(/(?:₩|￦)?\s*-?\d{1,3}(?:,\d{3})+(?:\.\d+)?\s*(?:원|₩|￦|krw)?/gi, ' ');
   s = s.replace(/(?:₩|￦)\s*-?\d+(?:\.\d+)?/gi, ' ');
   s = s.replace(/-?\d+(?:\.\d+)?\s*(?:원|krw)/gi, ' ');
@@ -1374,7 +1417,14 @@ function upgradeAliases(list, version) {
   var out = ensureLocalAliases(list), have = {}, i, k;
   for (i = 0; i < out.length; i++) have[out[i][0]] = 1;
   var v = (version === undefined || version === null || version === '') ? 1 : +version;
-  if (!(v >= ALIAS_VERSION)) {
+  /* v18: 긴 약어(온통대전개인용돈·자투리계좌)가 먼저 오도록 V8을 먼저 채운다 */
+  if (!(v >= 8)) {
+    for (i = 0; i < V8_ALIAS_ADDITIONS.length; i++) {
+      k = V8_ALIAS_ADDITIONS[i][0];
+      if (!have[k]) { out.push([k, V8_ALIAS_ADDITIONS[i][1]]); have[k] = 1; }
+    }
+  }
+  if (!(v >= 7)) {
     for (i = 0; i < V7_ALIAS_ADDITIONS.length; i++) {
       k = V7_ALIAS_ADDITIONS[i][0];
       if (!have[k]) { out.push([k, V7_ALIAS_ADDITIONS[i][1]]); have[k] = 1; }
@@ -1434,6 +1484,8 @@ function dateHeaderInfo(line, today) {
 
 function skipReason(line) {
   var s = cleanLine(line);
+  var trail = splitTrailingNote(s);
+  if (trail.note) s = trail.main;
   for (var i = 0; i < SKIP_RULES.length; i++) {
     if (SKIP_RULES[i].re.test(s)) return SKIP_RULES[i].why;
   }
@@ -1523,6 +1575,8 @@ function parseExpenseText(text, opts) {
     }
 
     var why = skipReason(line);
+    /* v18: 마이너스 금액(취소·환불)은 지출로 넣지 않는다 */
+    if (!why && amt && amt.value < 0) why = '취소·환불 등 마이너스 금액 줄';
     var descRaw = stripForDesc(line, amt);
     var split = splitCard(descRaw, aliases);
     var date = extractDate(line, today) || '';
@@ -1770,7 +1824,8 @@ function parseSheetRows(aoa, map, headerIndex, today) {
         code: iss ? iss.code : 'missing',
         why: (String(rawAmt).replace(/\s/g, '') === '' && (!iss || iss.code === 'missing'))
           ? '금액 칸이 비어 있어요'
-          : (iss ? iss.why : '금액을 숫자로 읽지 못했어요')
+          : (iss ? iss.why : '금액을 숫자로 읽지 못했어요'),
+        candidates: (iss && iss.candidates) ? iss.candidates : null
       });
       continue;
     }
@@ -1782,7 +1837,8 @@ function parseSheetRows(aoa, map, headerIndex, today) {
     if (iss) {
       out.issues.push({
         kind: 'row', index: out.rows.length - 1, at: r, line: text,
-        desc: made.desc, amount: made.amount, code: iss.code, why: iss.why
+        desc: made.desc, amount: made.amount, code: iss.code, why: iss.why,
+        candidates: iss.candidates || null
       });
     }
   }
@@ -1821,9 +1877,12 @@ function maskAmountNoise(text) {
   return t;
 }
 
-/* 금액으로 읽힐 수 있는 숫자 후보. 날짜·시간·전화번호는 가려서 뺀다. */
+/* 금액으로 읽힐 수 있는 숫자 후보. 날짜·시간·전화번호는 가려서 뺀다.
+   v18: 괄호 안 계산값(원래 금액 - 차감 금액)이 앞의 금액과 다르면 그 계산값도 후보로 올린다. */
 function amountCandidates(line) {
-  var s = maskAmountNoise(cleanLine(line));
+  var cleaned = cleanLine(line);
+  var trail = splitTrailingNote(cleaned);
+  var s = maskAmountNoise(trail.main);
   var re = /(-?)\s*(?:₩|￦|krw)?\s*(\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?)\s*(원|₩|￦|krw)?/gi;
   var m, out = [], raw, v, next;
   while ((m = re.exec(s)) !== null) {
@@ -1837,6 +1896,19 @@ function amountCandidates(line) {
     if (/^\d{1,2}\.\d{1,2}$/.test(raw) && !m[3] && raw.indexOf(',') < 0) continue;
     if (!m[3] && raw.indexOf(',') < 0 && Math.abs(v) < 100) continue;
     out.push({ value: m[1] === '-' ? -v : v, text: m[0].replace(/\s+/g, ' '), marked: !!m[3] });
+  }
+  if (trail.note) {
+    var calc = noteCalcOf(trail.note);
+    if (calc) {
+      var same = false, k;
+      for (k = 0; k < out.length; k++) {
+        if (Math.abs(out[k].value - calc.expected) <= 0.5) { same = true; break; }
+      }
+      var stated = out.length ? out[0].value : null;
+      if (!same && (stated === null || Math.abs(stated - calc.expected) > 0.5)) {
+        out.push({ value: calc.expected, text: '괄호 계산 ' + calc.text + ' = ' + formatNumber(calc.expected), marked: true, from: 'note' });
+      }
+    }
   }
   return out;
 }
@@ -1869,11 +1941,16 @@ function unitWordsIn(line) {
     zero    : 0원
     big     : AMOUNT_BIG 이상
     small   : AMOUNT_SMALL 미만
+    note_mismatch : 괄호 계산(원래 금액 - 차감 금액)과 적은 금액이 다름
     multi   : 금액 후보가 여럿이거나 수량 숫자와 섞임
 */
 function amountIssueOf(line, amount, opts) {
   opts = opts || {};
   var text = cleanLine(line);
+  /* v18: 금액 뒤 괄호 부가설명(원래 금액-환불)은 금액 후보·수량·단위에서 뺀다 */
+  var trail = splitTrailingNote(text);
+  var noteCalc = trail.note ? noteCalcOf(trail.note) : null;
+  if (trail.note) text = trail.main;
   /* 단위는 금액이 적힌 칸(또는 줄)에서만 본다 — 엑셀의 다른 칸 설명 글은 단위가 아니다 */
   var unitText = (opts.unitText === undefined) ? text : cleanLine(opts.unitText);
   var units = unitWordsIn(unitText);
@@ -1890,6 +1967,17 @@ function amountIssueOf(line, amount, opts) {
   if (units.length) return { code: 'unit', why: '단위(' + units[0] + ')가 섞여 있어요' };
   if (amt >= AMOUNT_BIG) return { code: 'big', why: '금액이 너무 커요 (' + formatNumber(AMOUNT_BIG) + '원 이상)' };
   if (amt < AMOUNT_SMALL) return { code: 'small', why: '금액이 너무 작아요 (' + formatNumber(AMOUNT_SMALL) + '원 미만)' };
+  /* v18: 괄호 안 '원래 금액 - 차감 금액'을 계산해 앞의 최종 금액과 다르면 확인 창을 띄운다 */
+  if (noteCalc && Math.abs(amt - noteCalc.expected) > 0.5) {
+    return {
+      code: 'note_mismatch',
+      why: '괄호 계산(' + noteCalc.text + ' = ' + formatNumber(noteCalc.expected) + '원)과 적은 금액(' + formatNumber(amt) + '원)이 달라요',
+      candidates: [
+        { value: amt, role: 'written' },
+        { value: noteCalc.expected, role: 'note' }
+      ]
+    };
+  }
   if (opts.multi === false) return null;
   var cands = amountCandidates(text);
   var qty = quantityMentions(text);
@@ -1906,13 +1994,13 @@ function scanPasteIssues(parsed, opts) {
     row = rows[i];
     iss = amountIssueOf(row.line || '', row.amount, opts);
     if (!iss) continue;
-    out.push({ kind: 'row', index: i, line: row.line || '', desc: row.desc || '', amount: row.amount, code: iss.code, why: iss.why });
+    out.push({ kind: 'row', index: i, line: row.line || '', desc: row.desc || '', amount: row.amount, code: iss.code, why: iss.why, candidates: iss.candidates || null });
   }
   sk = (parsed && parsed.skipped) || [];
   for (i = 0; i < sk.length; i++) {
     if (sk[i].why !== '금액을 찾지 못했어요') continue;
     iss = amountIssueOf(sk[i].line, null, opts) || { code: 'missing', why: '금액을 찾지 못했어요' };
-    out.push({ kind: 'skip', index: i, line: sk[i].line || '', desc: '', amount: null, code: iss.code, why: iss.why });
+    out.push({ kind: 'skip', index: i, line: sk[i].line || '', desc: '', amount: null, code: iss.code, why: iss.why, candidates: iss.candidates || null });
   }
   return out;
 }
@@ -1928,7 +2016,7 @@ function scanRowAmountIssues(rows, opts) {
     line = r.line || ((r.card ? r.card + ' ' : '') + (r.desc || '') + ' ' + formatNumber(r.amount));
     iss = amountIssueOf(line, r.amount, { multi: false, unitText: '' });
     if (!iss) continue;
-    out.push({ kind: 'row', index: i, line: line, desc: r.desc || '', amount: r.amount || 0, code: iss.code, why: iss.why });
+    out.push({ kind: 'row', index: i, line: line, desc: r.desc || '', amount: r.amount || 0, code: iss.code, why: iss.why, candidates: iss.candidates || null });
   }
   return out;
 }
@@ -4668,7 +4756,8 @@ function parseBackup(text) {
         kind: s.kind, index: s.index, at: s.at, line: s.line || '',
         desc: s.desc || '', why: s.why || '', code: s.code || '',
         amount: hasAmt ? Math.abs(s.amount) : null,
-        checked: hasAmt && !!s.amount
+        checked: hasAmt && !!s.amount,
+        candidates: (s.candidates && s.candidates.length) ? s.candidates : null
       });
     }
     $('amountNote').textContent = '금액이 의심스러운 줄 ' + state.amountIssues.length +
@@ -4686,7 +4775,19 @@ function parseBackup(text) {
       html += '<div class="amt-row' + (s.checked ? '' : ' is-off') + '">';
       html += '<label class="amt-chk"><input type="checkbox" class="a-chk" data-i="' + i + '"' + (s.checked ? ' checked' : '') + ' aria-label="이 줄 넣기"></label>';
       html += '<div class="amt-body"><div class="amt-line">' + esc(s.line || '(빈 줄)') + '</div>';
-      html += '<div class="amt-why">' + esc(s.why) + (s.desc ? ' · ' + esc(s.desc) : '') + '</div></div>';
+      html += '<div class="amt-why">' + esc(s.why) + (s.desc ? ' · ' + esc(s.desc) : '') + '</div>';
+      /* v18: 괄호 검산이 어긋난 줄은 적은 금액·괄호 계산값을 단추로 골라 바로 넣을 수 있게 */
+      if (s.candidates && s.candidates.length) {
+        html += '<div class="amt-cands">';
+        for (var j = 0; j < s.candidates.length; j++) {
+          var cd = s.candidates[j];
+          var on = s.checked && s.amount !== null && Math.abs(s.amount - cd.value) <= 0.5;
+          var lab = (cd.role === 'note' ? '괄호 계산값(' : '적은 금액(') + formatNumber(cd.value) + ')';
+          html += '<button type="button" class="amt-cand' + (on ? ' is-on' : '') + '" data-i="' + i + '" data-v="' + cd.value + '">' + esc(lab) + '</button>';
+        }
+        html += '</div>';
+      }
+      html += '</div>';
       html += '<input type="text" class="a-amount" data-i="' + i + '" inputmode="numeric" value="' + esc(amtTxt) + '" placeholder="금액" aria-label="금액">';
       html += '</div>';
     }
@@ -5866,6 +5967,21 @@ function parseBackup(text) {
       }
     });
     /* 의심 금액 확인 창 */
+    $('amountList').addEventListener('click', function (e) {
+      /* v18: 괄호 계산값/적은 금액 후보 단추 고르기 */
+      var t = e.target, guard = 0;
+      while (t && t !== this && guard < 5) {
+        if (t.className && String(t.className).indexOf('amt-cand') >= 0) break;
+        t = t.parentNode; guard++;
+      }
+      if (!t || t === this) return;
+      var ci = parseInt(t.getAttribute('data-i'), 10);
+      var cv = parseFloat(t.getAttribute('data-v'));
+      if (isNaN(ci) || !state.amountIssues[ci] || !isFinite(cv)) return;
+      state.amountIssues[ci].amount = Math.abs(cv);
+      state.amountIssues[ci].checked = true;
+      renderAmountCheck();
+    });
     $('amountList').addEventListener('change', function (e) {
       var t = e.target;
       var i = parseInt(t.getAttribute('data-i'), 10);
