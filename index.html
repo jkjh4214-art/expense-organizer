@@ -621,6 +621,18 @@ body.is-exited { overflow: hidden; }
   .topacts { flex: 1 1 100%; justify-content: flex-end; }
 }
 
+/* v24: 정산일별 모아보기 — 정산일 그룹 머리글 색 · [모두 접기/모두 펼치기] 단추 */
+.collapse-all { padding: 4px 8px; font-size: 11px; color: #475569; white-space: nowrap; }
+.sheet tr.settled-row td { background: #edf6f0; }
+.sheet tr.settled-row.is-nodate-row td { background: #eef2f7; }
+.sheet tr.settled-row.is-open-row td { background: #fff6e6; }
+.sheet tr.settled-row.is-open-row .m-title { color: #b45309; }
+@media (max-width: 360px) {
+  .views { gap: 0; }
+  .view-tab { padding: 5px 6px; font-size: 12px; }
+  .collapse-all { padding: 4px 6px; font-size: 10.5px; }
+}
+
 </style>
 </head>
 <body>
@@ -733,8 +745,10 @@ body.is-exited { overflow: hidden; }
       <div class="views" role="tablist" aria-label="보기 방식">
         <button type="button" class="view-tab is-active" data-view="all" role="tab" aria-selected="true">전체</button>
         <button type="button" class="view-tab" data-view="card" role="tab" aria-selected="false">카드별</button>
+        <button type="button" class="view-tab" data-view="settled" role="tab" aria-selected="false">정산일별</button>
         <button type="button" class="view-tab" data-view="desc" role="tab" aria-selected="false">내역별</button>
       </div>
+      <button type="button" class="btn ghost small collapse-all" id="collapseAllBtn" hidden>모두 접기</button>
       <div class="sellinks">
         <span class="sel-count" id="selCount">선택 0건</span>
         <button type="button" class="linkbtn" id="selAll">전체선택</button>
@@ -831,6 +845,7 @@ body.is-exited { overflow: hidden; }
       <li><b>금액 확인</b> — 금액이 0원이거나 너무 크거나(1,000만원 이상) 너무 작거나(100원 미만), 금액을 못 찾은 줄, 한 줄에 숫자가 여럿이거나 수량·단위(만원·달러)가 섞인 줄은 그냥 넣지 않고 <b>확인 창</b>을 띄워요. 그 창에서 금액을 고치거나 그 줄을 빼고 반영할 수 있어요.</li>
       <li><b>정산일</b> — 미정산 <b>○</b>를 누르면 <b>오늘 날짜</b>로 바로 정산 완료되고, 정산 칸에 <b>완료</b>와 <b>26.12.21</b>(YY.MM.DD)가 함께 보여요. 완료된 행의 <b>완료 / 날짜</b>를 누르면 그 행의 정산일을 다른 날짜로 바꾸거나 <b>정산 해제</b>할 수 있어요. 체크박스로 여러 건을 고른 뒤 아래 <b>[정산 완료]</b>(고른 게 모두 완료면 <b>[정산일 변경]</b>)를 누르면 정산일 지정 창이 떠요 — 오늘 날짜가 미리 들어 있고, 달력에서 다른 날짜를 고르거나 직접 입력 칸에 <code>26.12.18</code>·<code>2026-12-18</code>처럼 적은 뒤 <b>[적용]</b>을 누르면 선택한 모든 행에 한 번에 적용돼요(이미 완료된 행도 새 날짜로 바뀜). 달력에 없는 날짜(예: 2월 30일·13월)는 오류 안내를 띄우고 적용되지 않아요.</li>
       <li><b>정산 표시</b> — 표에서 행을 체크하면 아래 합계가 바로 계산되고, <b>정산</b> 칸을 누르면 오늘 날짜로 완료로 바뀌어요.</li>
+      <li><b>정산일별</b> — <b>정산일별</b> 탭은 정산을 마친 날짜(<b>26.12.21</b> 형식)별로 내역을 모아 보여줘요. 정산일이 최신인 날부터 <b>건수 · 합계 금액</b>이 묶여 보이고, 정산은 했지만 날짜가 없는 항목은 <b>정산 완료 · 날짜 없음</b>, 아직 정산하지 않은 항목은 맨 아래 <b>미정산</b>에 모여요. 그룹 머리글(▸)을 누르면 접히고 펼쳐지며, <b>모두 접기 / 모두 펼치기</b> 단추로 한 번에 바꿀 수 있어요. 그룹 안은 날짜 최신순이고, 정렬을 <b>카드순</b>으로 하면 그 정산일 그룹 안에서만 카드 가나다순으로 모여요.</li>
       <li><b>카드순</b> — 정렬에서 <b>카드순</b>을 고르거나 표의 <b>카드</b> 글자를 누르면 달 구분은 그대로 두고, 그 달 안에서만 같은 카드끼리 모여요(카드 이름 가나다순, 같은 카드 안은 날짜 최신순, 카드가 없는 줄은 맨 뒤). 카드를 한 번 더 누르면 최신순으로 돌아와요.</li>
       <li><b>고치기·삭제</b> — 날짜 칸을 누르면 날짜·카드·구분·정산 완료와 정산일을 고칠 수 있고(정산일을 비워 두면 오늘), 지울 때는 행을 체크한 뒤 아래 막대의 <b>삭제</b>를 눌러요.</li>
       <li><b>월 고르기</b> — <b>전체 월</b> 단추를 눌러 <b>전체</b>를 풀고 여러 달을 한꺼번에 체크할 수 있어요. 체크하면 바로 표에 반영되고, 위·아래 <b>선택완료</b>를 누르면 닫혀요. 고른 달끼리 합계·엑셀 다운도 함께 계산돼요.</li>
@@ -4383,6 +4398,117 @@ function parseBackup(text) {
     return html;
   }
 
+  /* ---------------- v24: 정산일별 모아보기 ----------------
+     정산을 마친 날(예: 26.12.21)별로 묶는다. 그룹 키는 settled::YYYY-MM-DD ·
+     settled::__nodate__(정산 완료 · 날짜 없음) · settled::__open__(미정산, 맨 아래)이다.
+     정산일 그룹은 날짜 최신순으로 놓고, 그룹 안은 날짜 최신순 → 카드순이면 카드 가나다순이다. */
+  function settledGroupKey(it) {
+    if (!it.settled) return 'settled::__open__';
+    if (it.settledAt) return 'settled::' + it.settledAt;
+    return 'settled::__nodate__';
+  }
+
+  function settledGroupTitle(key) {
+    if (key === 'settled::__open__') return '미정산';
+    if (key === 'settled::__nodate__') return '정산 완료 · 날짜 없음';
+    return depositDateLabel(key.slice('settled::'.length)) || '정산 완료 · 날짜 없음';
+  }
+
+  function settledGroups(items) {
+    var map = {}, keys = [], i, it, key;
+    for (i = 0; i < items.length; i++) {
+      it = items[i];
+      key = settledGroupKey(it);
+      if (!map[key]) { map[key] = []; keys.push(key); }
+      map[key].push(it);
+    }
+    keys.sort(function (a, b) {
+      var ra = a === 'settled::__open__' ? 2 : (a === 'settled::__nodate__' ? 1 : 0);
+      var rb = b === 'settled::__open__' ? 2 : (b === 'settled::__nodate__' ? 1 : 0);
+      if (ra !== rb) return ra - rb;
+      if (ra === 0) return a < b ? 1 : (a > b ? -1 : 0);   /* 정산일 최신순(내림차순) */
+      return 0;
+    });
+    var out = [];
+    for (i = 0; i < keys.length; i++) {
+      out.push({ key: keys[i], title: settledGroupTitle(keys[i]), items: map[keys[i]] });
+    }
+    return out;
+  }
+
+  function settledGroupKeys() {
+    var keys = [], k;
+    for (k in state.groupIndex) {
+      if (Object.prototype.hasOwnProperty.call(state.groupIndex, k) && k.indexOf('settled::') === 0) keys.push(k);
+    }
+    return keys;
+  }
+
+  function renderSettledView(items) {
+    var html = '<table class="sheet sheet-settled">' + sheetCols() + sheetHeadHtml(true, allSelected(items)) + '<tbody>';
+    var alt = 0, i, j;
+    var auto = items.length > 250;   /* 4년치처럼 많으면 정산일 그룹도 접어 둔 채로 보여 준다 */
+    var cardSort = state.filters.sort === 'card';
+    var groups = settledGroups(items);
+    for (i = 0; i < groups.length; i++) {
+      var sg = groups[i];
+      var key = sg.key;
+      var gsum = sumAmount(sg.items);
+      var col = collapseOf(key, auto);
+      var sgIds = idsOf(sg.items);
+      var sgOn = idsAllSelected(sgIds);
+      state.groupIndex[key] = { ids: sgIds, label: sg.title, collapsed: col };
+      var rowCls = 'month-row settled-row' +
+        (key === 'settled::__open__' ? ' is-open-row' : (key === 'settled::__nodate__' ? ' is-nodate-row' : ''));
+      html += '<tr class="' + rowCls + '" data-group="' + esc(key) + '"><td colspan="6"><div class="m-inner">';
+      html += '<span class="caret">' + (col ? '▸' : '▾') + '</span>';
+      html += '<span class="m-title">' + esc(sg.title) + '</span>';
+      html += '<span class="m-meta">' + sg.items.length + '건 · ' + won(gsum) + '</span>';
+      html += '<span class="m-act">';
+      html += '<button type="button" class="g-chip' + (sgOn ? ' is-on' : '') + '" data-act="select-group" data-group="' + esc(key) + '"' + selBtnAttrs(sgOn) + '>선택</button>';
+      html += '</span></div></td></tr>';
+      if (col) continue;
+      var rows = sortExpenseList(sg.items, cardSort ? 'card' : 'date_desc');
+      for (j = 0; j < rows.length; j++) {
+        var prevCard = j > 0 ? (rows[j - 1].card || '') : null;
+        var curCard = rows[j].card || '';
+        var cardBreak = cardSort && j > 0 && curCard !== prevCard;
+        html += rowHtml(rows[j], (alt % 2) === 1, cardBreak);
+        alt++;
+      }
+    }
+    html += '</tbody>' + totalRowHtml(items) + '</table>';
+    return html;
+  }
+
+  /* 모두 접기 / 모두 펼치기 — 지금 보이는 정산일 그룹(settled::…) 전체에 적용한다 */
+  function updateCollapseAllBtn() {
+    var btn = $('collapseAllBtn');
+    if (!btn) return;
+    var keys = settledGroupKeys();
+    if (state.view !== 'settled' || !keys.length) { btn.hidden = true; return; }
+    btn.hidden = false;
+    var allCollapsed = true, i;
+    for (i = 0; i < keys.length; i++) {
+      if (state.groupIndex[keys[i]] && !state.groupIndex[keys[i]].collapsed) { allCollapsed = false; break; }
+    }
+    btn.textContent = allCollapsed ? '모두 펼치기' : '모두 접기';
+    btn.setAttribute('aria-pressed', allCollapsed ? 'false' : 'true');
+  }
+
+  function toggleCollapseAllSettled() {
+    if (state.view !== 'settled') return;
+    var keys = settledGroupKeys(), i;
+    if (!keys.length) return;
+    var allCollapsed = true;
+    for (i = 0; i < keys.length; i++) {
+      if (state.groupIndex[keys[i]] && !state.groupIndex[keys[i]].collapsed) { allCollapsed = false; break; }
+    }
+    for (i = 0; i < keys.length; i++) state.collapsed[keys[i]] = !allCollapsed;
+    renderList();
+    toast(allCollapsed ? '정산일 그룹을 모두 펼쳤어요' : '정산일 그룹을 모두 접었어요');
+  }
+
   function renderGroupView(items, mode) {
     var subset = items, i, j;
     if (mode === 'desc' && state.descQuery) {
@@ -4460,6 +4586,7 @@ function parseBackup(text) {
     updateFilterReset();
 
     $('descTools').hidden = state.view !== 'desc';
+    updateCollapseAllBtn();
 
     if (!state.items.length) {
       $('descResult').innerHTML = '';
@@ -4476,6 +4603,7 @@ function parseBackup(text) {
     var html;
     if (state.view === 'all') html = renderAllView(items);
     else if (state.view === 'card') html = renderGroupView(items, 'card');
+    else if (state.view === 'settled') html = renderSettledView(items);
     else html = renderGroupView(items, 'desc');
 
     if (!html) {
@@ -4485,6 +4613,7 @@ function parseBackup(text) {
     $('emptyState').hidden = true;
     $('listScroll').hidden = false;
     listEl.innerHTML = html;
+    if (state.view === 'settled') updateCollapseAllBtn();
     if (keepLeft && scrollEl) scrollEl.scrollLeft = keepLeft;
   }
 
@@ -6344,6 +6473,7 @@ function parseBackup(text) {
         renderList();
       });
     }
+    $('collapseAllBtn').addEventListener('click', toggleCollapseAllSettled);
 
     /* 필터 */
     $('filterQ').addEventListener('input', debounce(function (e) {
@@ -6496,7 +6626,7 @@ function parseBackup(text) {
         /* 달 머리글·요약 행을 누르면 펼치거나 접힘 */
         var grpRow = groupRowNode(t);
         if (grpRow) {
-          if (grpRow.indexOf('month::') === 0) {
+          if (grpRow.indexOf('month::') === 0 || grpRow.indexOf('settled::') === 0) {
             var gi = state.groupIndex[grpRow];
             state.collapsed[grpRow] = !(gi && gi.collapsed);
           } else {
