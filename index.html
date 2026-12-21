@@ -342,9 +342,10 @@ table.sheet {
 }
 .del:hover { color: var(--red); }
 
-/* 월/카드 묶음 줄 */
+/* 월 묶음 줄 */
 .sheet tr.month-row td { background: #eef2f7; padding: 5px 6px; }
-.sheet tr.month-row.card-row td { background: #eaf1fb; }
+/* v20: 달 안에서 카드순으로 정렬할 때 카드가 바뀌는 첫 줄에 옅은 구분선 */
+.sheet tr.row.card-break td { border-top: 2px solid #b9c7dc; }
 .m-inner { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
 .m-title { font-weight: 700; font-size: 12px; }
 .tag-chip { background: #fff; border: 1px solid #dde3ec; color: #4b5563; border-radius: 4px; font-size: 10px; padding: 1px 4px; }
@@ -812,7 +813,7 @@ body.is-exited { overflow: hidden; }
       <li><b>금액</b> — <code>4,500</code> · <code>9000원</code> · <code>₩28,700</code>을 읽고, 전화번호·카드번호·시간은 금액으로 보지 않아요. 금액 뒤 <code>(10,000-2,000 부분환불)</code>·<code>(15,000-3,000 부분취소)</code>처럼 괄호로 적은 부가설명은 건너뛰고 앞의 최종 금액만 읽어요. 이때 괄호 안 <code>원래 금액-차감 금액</code>을 계산해 앞의 금액과 다르면 <b>확인 창</b>을 띄워 적은 금액과 괄호 계산값 중에서 고르게 해요.</li>
       <li><b>금액 확인</b> — 금액이 0원이거나 너무 크거나(1,000만원 이상) 너무 작거나(100원 미만), 금액을 못 찾은 줄, 한 줄에 숫자가 여럿이거나 수량·단위(만원·달러)가 섞인 줄은 그냥 넣지 않고 <b>확인 창</b>을 띄워요. 그 창에서 금액을 고치거나 그 줄을 빼고 반영할 수 있어요.</li>
       <li><b>정산 표시</b> — 표에서 행을 체크하면 아래 합계가 바로 계산되고, <b>정산</b> 칸을 누르면 완료로 바뀌어요.</li>
-      <li><b>카드순</b> — 정렬에서 <b>카드순</b>을 고르거나 표의 <b>카드</b> 글자를 누르면 같은 카드끼리 모여요.</li>
+      <li><b>카드순</b> — 정렬에서 <b>카드순</b>을 고르거나 표의 <b>카드</b> 글자를 누르면 달 구분은 그대로 두고, 그 달 안에서만 같은 카드끼리 모여요(카드 이름 가나다순, 같은 카드 안은 날짜 최신순, 카드가 없는 줄은 맨 뒤). 카드를 한 번 더 누르면 최신순으로 돌아와요.</li>
       <li><b>고치기·삭제</b> — 날짜 칸을 누르면 날짜·카드·구분·정산을 고칠 수 있고, 지울 때는 행을 체크한 뒤 아래 막대의 <b>삭제</b>를 눌러요.</li>
       <li><b>월 고르기</b> — <b>전체 월</b> 단추를 눌러 <b>전체</b>를 풀고 여러 달을 한꺼번에 체크할 수 있어요. 체크하면 바로 표에 반영되고, 위·아래 <b>선택완료</b>를 누르면 닫혀요. 고른 달끼리 합계·엑셀 다운도 함께 계산돼요.</li>
       <li><b>필터 초기화</b> — 검색어·월·카테고리·정산이 걸려 있으면 <b>필터 초기화</b>를 눌러 한 번에 전체로 돌려요(아래 선택 막대의 <b>해제</b>는 고른 행을 푸는 것이에요).</li>
@@ -4044,7 +4045,7 @@ function parseBackup(text) {
     var html = '<thead><tr>';
     html += '<th class="c-chk">' + (withCheck ? '<input type="checkbox" class="h-chk" id="chkPage" aria-label="보이는 항목 전체 선택"' + (pageChecked ? ' checked' : '') + '>' : '') + '</th>';
     html += '<th class="c-date">날짜</th>';
-    html += '<th class="c-card"><button type="button" class="sort-h' + (cardSort ? ' is-on' : '') + '" data-act="sort-card" title="카드를 눌러 같은 카드끼리 모아 보기" aria-label="카드순으로 정렬">카드' + (cardSort ? '▾' : '') + '</button></th>';
+    html += '<th class="c-card"><button type="button" class="sort-h' + (cardSort ? ' is-on' : '') + '" data-act="sort-card" title="카드를 눌러 같은 달 안에서 카드끼리 모아 보기" aria-label="카드순으로 정렬">카드' + (cardSort ? '▾' : '') + '</button></th>';
     html += '<th class="c-desc">내역</th>';
     html += '<th class="c-amt ta-r">금액</th>';
     html += '<th class="c-set">정산</th>';
@@ -4060,9 +4061,9 @@ function parseBackup(text) {
     return true;
   }
 
-  function rowHtml(it, alt) {
+  function rowHtml(it, alt, cardBreak) {
     var id = esc(it.id);
-    var cls = 'row' + (alt ? ' alt' : '') + (it.settled ? ' is-settled' : '') + (state.selected[it.id] ? ' is-sel' : '') + ' cat-' + catKey(it.category);
+    var cls = 'row' + (alt ? ' alt' : '') + (it.settled ? ' is-settled' : '') + (state.selected[it.id] ? ' is-sel' : '') + ' cat-' + catKey(it.category) + (cardBreak ? ' card-break' : '');
     var html = '<tr class="' + cls + '" data-id="' + id + '">';
     html += '<td class="c-chk"><input type="checkbox" class="f-chk" data-id="' + id + '"' + (state.selected[it.id] ? ' checked' : '') + ' aria-label="선택"></td>';
     html += '<td class="c-date">' + dateCellHtml(it) + '</td>';
@@ -4142,48 +4143,37 @@ function parseBackup(text) {
     var auto = items.length > 250;   /* 4년치처럼 많으면 달을 접어 두고 시작(가장 최근 달까지 모두 접힘) */
     /* 달마다의 정산 상태(청구 전체 기준 · 검색·구분 필터와 무관) — 머리글 배지용 */
     var monthSettle = settleByMonth(state.items, state.deposits);
+    var cardSort = state.filters.sort === 'card';
 
-    if (state.filters.sort === 'card') {
-      var cards = cardGroups(items);
-      for (i = 0; i < cards.length; i++) {
-        var cg = cards[i];
-        var ckey = 'cardgrp::' + cg.card;
-        var ccol = collapseOf(ckey, auto);
-        var cgIds = idsOf(cg.items);
-        var cgOn = idsAllSelected(cgIds);
-        state.groupIndex[ckey] = { ids: cgIds, label: cg.card, collapsed: ccol };
-        html += '<tr class="month-row card-row" data-group="' + esc(ckey) + '"><td colspan="6"><div class="m-inner">';
-        html += '<span class="caret">' + (ccol ? '▸' : '▾') + '</span>';
-        html += '<span class="m-title">' + esc(cg.card) + '</span>';
-        html += '<span class="m-meta">' + cg.count + '건 · ' + won(cg.sum) + '</span>';
-        html += '<span class="m-act">';
-        html += '<button type="button" class="g-chip' + (cgOn ? ' is-on' : '') + '" data-act="select-group" data-group="' + esc(ckey) + '"' + selBtnAttrs(cgOn) + '>선택</button>';
-        html += '</span></div></td></tr>';
-        if (ccol) continue;
-        for (j = 0; j < cg.items.length; j++) { html += rowHtml(cg.items[j], (alt % 2) === 1); alt++; }
-      }
-    } else {
-      var months = monthGroups(items);
-      for (i = 0; i < months.length; i++) {
-        var mg = months[i];
-        var key = 'month::' + mg.month;
-        var msum = sumAmount(mg.items);
-        var col = collapseOf(key, auto);
-        var mgIds = idsOf(mg.items);
-        var mgOn = idsAllSelected(mgIds);
-        state.groupIndex[key] = { ids: mgIds, label: monthTitle(mg.month), collapsed: col };
-        var tags = uniqueTags(mg.items);
-        html += '<tr class="month-row" data-group="' + esc(key) + '"><td colspan="6"><div class="m-inner">';
-        html += '<span class="caret">' + (col ? '▸' : '▾') + '</span>';
-        html += '<span class="m-title">' + esc(monthTitle(mg.month)) + '</span>';
-        for (j = 0; j < tags.length; j++) html += '<span class="tag-chip">' + esc(tags[j]) + '</span>';
-        html += '<span class="m-meta">' + mg.items.length + '건 · ' + won(msum) + '</span>';
-        html += monthBadgeHtml(monthSettle[mg.month]);
-        html += '<span class="m-act">';
-        html += '<button type="button" class="g-chip' + (mgOn ? ' is-on' : '') + '" data-act="select-group" data-group="' + esc(key) + '"' + selBtnAttrs(mgOn) + '>선택</button>';
-        html += '</span></div></td></tr>';
-        if (col) continue;
-        for (j = 0; j < mg.items.length; j++) { html += rowHtml(mg.items[j], (alt % 2) === 1); alt++; }
+    /* v20: 카드순이어도 월 구분은 그대로 두고, 달 안에서만 카드순으로 정렬한다.
+       (예전에는 카드 이름별로 전 기간을 한 묶음으로 합쳐 월 구분이 사라졌다.) */
+    var months = monthGroups(items);
+    for (i = 0; i < months.length; i++) {
+      var mg = months[i];
+      var key = 'month::' + mg.month;
+      var msum = sumAmount(mg.items);
+      var col = collapseOf(key, auto);
+      var mgIds = idsOf(mg.items);
+      var mgOn = idsAllSelected(mgIds);
+      state.groupIndex[key] = { ids: mgIds, label: monthTitle(mg.month), collapsed: col };
+      var tags = uniqueTags(mg.items);
+      html += '<tr class="month-row" data-group="' + esc(key) + '"><td colspan="6"><div class="m-inner">';
+      html += '<span class="caret">' + (col ? '▸' : '▾') + '</span>';
+      html += '<span class="m-title">' + esc(monthTitle(mg.month)) + '</span>';
+      for (j = 0; j < tags.length; j++) html += '<span class="tag-chip">' + esc(tags[j]) + '</span>';
+      html += '<span class="m-meta">' + mg.items.length + '건 · ' + won(msum) + '</span>';
+      html += monthBadgeHtml(monthSettle[mg.month]);
+      html += '<span class="m-act">';
+      html += '<button type="button" class="g-chip' + (mgOn ? ' is-on' : '') + '" data-act="select-group" data-group="' + esc(key) + '"' + selBtnAttrs(mgOn) + '>선택</button>';
+      html += '</span></div></td></tr>';
+      if (col) continue;
+      var rows = cardSort ? sortExpenseList(mg.items, 'card') : mg.items;
+      for (j = 0; j < rows.length; j++) {
+        var prevCard = j > 0 ? (rows[j - 1].card || '') : null;
+        var curCard = rows[j].card || '';
+        var cardBreak = cardSort && j > 0 && curCard !== prevCard;
+        html += rowHtml(rows[j], (alt % 2) === 1, cardBreak);
+        alt++;
       }
     }
 
@@ -6172,10 +6162,10 @@ function parseBackup(text) {
       var t = e.target;
       var act = t.getAttribute ? t.getAttribute('data-act') : null;
       if (!act) {
-        /* 달 머리글·카드 머리글·요약 행을 누르면 펼치거나 접힘 */
+        /* 달 머리글·요약 행을 누르면 펼치거나 접힘 */
         var grpRow = groupRowNode(t);
         if (grpRow) {
-          if (grpRow.indexOf('month::') === 0 || grpRow.indexOf('cardgrp::') === 0) {
+          if (grpRow.indexOf('month::') === 0) {
             var gi = state.groupIndex[grpRow];
             state.collapsed[grpRow] = !(gi && gi.collapsed);
           } else {
