@@ -2691,15 +2691,37 @@ function ledgerColIndex(letters) {
 }
 
 /* 구간 소계 칸의 수식 '=SUM(D3:D16)' → 그 구간의 행 범위(aoa 기준)
-   금액 열이 D가 아니거나 여러 범위면 포기하고 null */
-function ledgerSumRange(f, amountCol, firstRow) {
-  var s = String(f === null || f === undefined ? '' : f).toUpperCase().replace(/\$/g, '');
-  var m = s.match(/SUM\(\s*([A-Z]+)(\d+)\s*:\s*([A-Z]+)(\d+)\s*\)/);
-  if (!m) return null;
-  var c1 = ledgerColIndex(m[1]), c2 = ledgerColIndex(m[3]);
-  if (c1 < 0 || c1 !== amountCol || c2 !== amountCol) return null;
-  var from = (+m[2]) - 1 - (firstRow || 0), to = (+m[4]) - 1 - (firstRow || 0);
+   금액 열이 D가 아니거나 여러 범위면 포기하고 null
+   v22: aoa 는 시트 range 시작 열(firstCol)부터 0으로 세므로(예: 26.03 은 C2:J44 → firstCol=2)
+        수식의 열 글자에서도 firstCol 을 빼서 금액 열(aoa 상대 열 amountCol)과 비교한다.
+   v22: '=D32'(한 칸) · '=D39+D40'(이은 칸들) 수식도 같은 구간으로 읽는다. */
+function ledgerSumRange(f, amountCol, firstRow, firstCol) {
+  var s = String(f === null || f === undefined ? '' : f).toUpperCase().replace(/\$/g, '').replace(/\s+/g, '');
+  var fc = firstCol || 0, fr = firstRow || 0, from, to, i, parts, rows, mm, ci;
+  if (s.charAt(0) === '=') s = s.slice(1);
+  var m = s.match(/^SUM\(([A-Z]+)(\d+):([A-Z]+)(\d+)\)$/);
+  if (m) {
+    var c1 = ledgerColIndex(m[1]) - fc, c2 = ledgerColIndex(m[3]) - fc;
+    if (c1 < 0 || c1 !== amountCol || c2 !== amountCol) return null;
+    from = (+m[2]) - 1 - fr; to = (+m[4]) - 1 - fr;
+    if (from < 0 || to < from) return null;
+    return { from: from, to: to };
+  }
+  /* 단일 참조(=D32) 또는 더한 참조(=D39+D40) — 금액 열의 칸들만 이어져 있으면 그 행 범위 */
+  if (s.indexOf('SUM(') >= 0 || s.indexOf('(') >= 0) return null;
+  parts = s.split('+');
+  rows = [];
+  for (i = 0; i < parts.length; i++) {
+    mm = parts[i].match(/^([A-Z]+)(\d+)$/);
+    if (!mm) return null;
+    ci = ledgerColIndex(mm[1]) - fc;
+    if (ci < 0 || ci !== amountCol) return null;
+    rows.push((+mm[2]) - 1 - fr);
+  }
+  rows.sort(function (a, b) { return a - b; });
+  from = rows[0]; to = rows[rows.length - 1];
   if (from < 0 || to < from) return null;
+  if (to - from + 1 !== rows.length) return null;   /* 사이가 빠진 참조(D5+D9)는 구간이 아니므로 포기 */
   return { from: from, to: to };
 }
 
@@ -2723,7 +2745,7 @@ function parseLedgerSheet(aoa, month, aliases, opts) {
   if (!cols) return out;
   out.cols = cols;
   opts = opts || {};
-  var fmap = opts.formulas || null, firstRow = opts.firstRow || 0;
+  var fmap = opts.formulas || null, firstRow = opts.firstRow || 0, firstCol = opts.firstCol || 0;
   var subCol = cols.amount + 1, payCol = cols.amount + 2;
   var r, i, k, row, desc, amt, sp, name, eVal, eNum, eText, pays, t, segCum = 0, cum = 0;
   var segFrom = 0, segFromIdx = 0, paidSum = 0, date, doneInfo, fRange, byRow = [];
@@ -2763,7 +2785,7 @@ function parseLedgerSheet(aoa, month, aliases, opts) {
     eNum = typeof eVal === 'number' && isFinite(eVal) ? eVal : null;
     eText = eNum === null ? cellText(eVal) : '';
     fRange = null;
-    if (fmap && fmap[r] && fmap[r][subCol]) fRange = ledgerSumRange(fmap[r][subCol], cols.amount, firstRow);
+    if (fmap && fmap[r] && fmap[r][subCol]) fRange = ledgerSumRange(fmap[r][subCol], cols.amount, firstRow, firstCol);
     if (eNum !== null && eNum < 0) continue;          /* 취소·환급 메모(25.08 -500) */
     pays = null;
     if (eNum !== null && eNum > 0) {
@@ -2851,7 +2873,7 @@ function parseLedgerSheet(aoa, month, aliases, opts) {
 }
 
 /*
-  sheets: [{ name: '26.07', aoa: [[...], ...], formulas: [{4:'SUM(D3:D24)'}], firstRow: 0 }]
+  sheets: [{ name: '26.07', aoa: [[...], ...], formulas: [{4:'SUM(D3:D24)'}], firstRow: 0, firstCol: 0 }]
   돌려주는 값
     rows      월별 시트의 모든 항목 (월만 있고 날짜는 없음, settled·settledAt 포함)
     months    [{ name, month, count, sum, deposit, balance, done, doneDate, transferCount }] 월 오름차순
@@ -2871,7 +2893,7 @@ function parseLedgerSheets(sheets, opts) {
     if (!month) continue;
     aoa = (sheet && sheet.aoa) || [];
     if (!aoa.length) continue;
-    res = parseLedgerSheet(aoa, month, aliases, { formulas: sheet.formulas, firstRow: sheet.firstRow });
+    res = parseLedgerSheet(aoa, month, aliases, { formulas: sheet.formulas, firstRow: sheet.firstRow, firstCol: sheet.firstCol });
     if (!res.rows.length) continue;
     sum = 0;
     for (t = 0; t < res.rows.length; t++) sum += res.rows[t].amount;
@@ -3672,10 +3694,42 @@ function parseBackup(text) {
     $('exitModal').hidden = true;
   }
 
+  /* v22: [저장하지 않고 종료] — 메모리에 남은 저장 안 한 변경(실행취소·편집분)을 버리고
+     마지막 [저장] 시점의 savedSnapshot 으로 되돌린다. 브라우저가 창을 닫지 못해 종료 화면이
+     뜬 뒤 [다시 열기]를 눌러도 저장한 그 상태가 깨끗하게(dirty=false) 보이게 한다. */
+  function restoreSavedState() {
+    var snap = null;
+    if (savedSnapshot !== null) {
+      try { snap = JSON.parse(savedSnapshot); } catch (e) { snap = null; }
+    }
+    if (snap && snap.items && snap.deposits && snap.aliases) {
+      state.items = snap.items;
+      state.deposits = snap.deposits;
+      state.aliases = snap.aliases;
+    } else {
+      loadAll();               /* 저장본 스냅샷이 없으면 localStorage 에서 다시 읽는다 */
+    }
+    undoStack = [];            /* 되돌릴 이력도 저장본 기준으로 비운다 */
+    state.selected = {};
+    state.collapseAll = false;
+    state.pendingAction = null;
+    state.pendingLeave = false;
+    if ($('dirtyBackNote')) $('dirtyBackNote').hidden = true;
+    renderAliasList();
+    renderAll();
+    updateUndoBtn();
+    refreshDirty();
+  }
+
   /* save true → [저장 후 종료] · false → [저장하지 않고 종료] */
   function exitWith(save) {
     $('exitModal').hidden = true;
-    if (save && !saveNow(true)) return;   /* 저장하지 못했으면 앱을 닫지 않는다 */
+    if (save) {
+      if (!saveNow(true)) return;         /* 저장하지 못했으면 앱을 닫지 않는다 */
+    } else {
+      /* v22: 저장하지 않고 종료하면 저장 안 한 변경을 버리고 마지막 저장 상태로 되돌린다 */
+      restoreSavedState();
+    }
     doExit();
   }
 
@@ -5407,7 +5461,7 @@ function parseBackup(text) {
      aoa는 빈 줄까지 그대로 받아 엑셀 행 번호와 맞춘다(수식 SUM(D3:D24)의 행 범위를 그대로 쓰기 위해서). */
   function ledgerSheetOf(wb, name) {
     var ws = wb && wb.Sheets ? wb.Sheets[name] : null;
-    var out = { name: name, aoa: [], formulas: [], firstRow: 0 };
+    var out = { name: name, aoa: [], formulas: [], firstRow: 0, firstCol: 0 };
     if (!ws) return out;
     try {
       out.aoa = XLSX.utils.sheet_to_json(ws, { header: 1, raw: true, defval: '', blankrows: true });
@@ -5417,16 +5471,17 @@ function parseBackup(text) {
       var r, c, cell, rowF;
       if (range) {
         out.firstRow = range.s.r;
+        out.firstCol = range.s.c;   /* v22: aoa 는 range 시작 열부터 0으로 세므로 수식 열도 상대 열로 맞춘다 */
         for (r = range.s.r; r <= range.e.r; r++) {
           rowF = {};
           for (c = range.s.c; c <= range.e.c; c++) {
             cell = ws[XLSX.utils.encode_cell({ r: r, c: c })];
-            if (cell && typeof cell.f === 'string' && cell.f) rowF[c] = cell.f;
+            if (cell && typeof cell.f === 'string' && cell.f) rowF[c - range.s.c] = cell.f;
           }
           out.formulas.push(rowF);
         }
       }
-    } catch (e2) { out.formulas = []; }
+    } catch (e2) { out.formulas = []; out.firstCol = 0; }
     return out;
   }
 
