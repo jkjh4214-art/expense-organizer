@@ -633,6 +633,22 @@ body.is-exited { overflow: hidden; }
   .collapse-all { padding: 4px 6px; font-size: 10.5px; }
 }
 
+/* v25: 날짜 표시 — [전체(월별)] 탭은 MM.DD(11.20) 그대로라 날짜 칸 폭(40px · 360px 이하 36px)도 그대로.
+   [카드별]·[정산일별]·[내역별] 탭은 YY.MM.DD(26.11.20) · YY년 M월(26년 11월)로 길어서
+   표에 long-date 클래스를 붙여 날짜 칸만 조금 넓히고, 줄바꿈 없이 한 줄에 들어가게 맞춘다.
+   (좁은 폰에서도 내역 칸이 90px 이상 남도록 폭은 46px·42px까지만 늘린다) */
+.sheet td.c-date .date-btn { white-space: nowrap; }
+.sheet.long-date col.w-date { width: 54px; }
+.sheet.long-date td.c-date .date-btn.is-long { letter-spacing: -0.03em; }
+@media (max-width: 620px) {
+  .sheet.long-date col.w-date { width: 46px; }
+  .sheet.long-date td.c-date .date-btn.is-long { font-size: 9.5px; }
+}
+@media (max-width: 360px) {
+  .sheet.long-date col.w-date { width: 42px; }
+  .sheet.long-date td.c-date .date-btn.is-long { font-size: 9px; }
+}
+
 </style>
 </head>
 <body>
@@ -840,7 +856,7 @@ body.is-exited { overflow: hidden; }
       <li><b>중복 확인</b> — 이미 입금·이체 기록이 있는 달에서 행 <b>정산</b>을 체크하거나, 이미 정산한 행이 있는 달에 이체 기록을 넣으려 하면 같은 돈이 두 번 더해질 수 있어 한 번 물어봐요. <b>기존 기록에 포함</b>을 고르면 누적을 늘리지 않고, <b>추가로 합산</b>을 고르면 그 금액만큼 더해요. 입금 기록이 없는 달에서 행을 하나씩 체크할 때는 묻지 않고 바로 바뀌어요.</li>
       <li><b>달 머리글 배지</b> — 그 달에 정산이 하나라도 있으면 머리글에 <b>잔액 …원</b>이 보이고, 잔액이 0원이 되면 <b>잔액</b> 배지는 지워지고 <b>정산완료</b>만 남아요. 정산을 하나라도 풀거나 미정산 항목을 넣으면 다시 <b>잔액 …원</b>이 나와요.</li>
       <li><b>달 접기</b> — 붙여넣기·엑셀·CSV로 등록하면 가장 최근 달까지 모든 달이 접힌 채로 보여요. 달 머리글(▸)을 누르면 그 달 내역이 펼쳐지고, 다시 누르면 접혀요. 4년치처럼 내역이 많으면 열었을 때도 모두 접혀 있어요.</li>
-      <li><b>날짜</b> — 날짜가 없으면 오늘, 월 머리글 아래면 그 달로 넣어요.</li>
+      <li><b>날짜</b> — 날짜가 없으면 오늘, 월 머리글 아래면 그 달로 넣어요. 표의 날짜 칸은 <b>전체(월별)</b> 탭에서 <b>11.20</b>처럼 월.일(<code>MM.DD</code>)로, <b>카드별</b>·<b>정산일별</b>·<b>내역별</b> 탭에서는 해가 보이도록 <b>26.11.20</b>(<code>YY.MM.DD</code>)로 보여 줘요. 날짜가 없이 월만 있으면 <b>26년 11월</b>(<code>YY년 M월</code>), 둘 다 없으면 <code>-</code>로 보여요.</li>
       <li><b>금액</b> — <code>4,500</code> · <code>9000원</code> · <code>₩28,700</code>을 읽고, 전화번호·카드번호·시간은 금액으로 보지 않아요. 금액 뒤 <code>(10,000-2,000 부분환불)</code>·<code>(15,000-3,000 부분취소)</code>처럼 괄호로 적은 부가설명은 건너뛰고 앞의 최종 금액만 읽어요. 이때 괄호 안 <code>원래 금액-차감 금액</code>을 계산해 앞의 금액과 다르면 <b>확인 창</b>을 띄워 적은 금액과 괄호 계산값 중에서 고르게 해요.</li>
       <li><b>금액 확인</b> — 금액이 0원이거나 너무 크거나(1,000만원 이상) 너무 작거나(100원 미만), 금액을 못 찾은 줄, 한 줄에 숫자가 여럿이거나 수량·단위(만원·달러)가 섞인 줄은 그냥 넣지 않고 <b>확인 창</b>을 띄워요. 그 창에서 금액을 고치거나 그 줄을 빼고 반영할 수 있어요.</li>
       <li><b>정산일</b> — 미정산 <b>○</b>를 누르면 <b>오늘 날짜</b>로 바로 정산 완료되고, 정산 칸에 <b>완료</b>와 <b>26.12.21</b>(YY.MM.DD)가 함께 보여요. 완료된 행의 <b>완료 / 날짜</b>를 누르면 그 행의 정산일을 다른 날짜로 바꾸거나 <b>정산 해제</b>할 수 있어요. 체크박스로 여러 건을 고른 뒤 아래 <b>[정산 완료]</b>(고른 게 모두 완료면 <b>[정산일 변경]</b>)를 누르면 정산일 지정 창이 떠요 — 오늘 날짜가 미리 들어 있고, 달력에서 다른 날짜를 고르거나 직접 입력 칸에 <code>26.12.18</code>·<code>2026-12-18</code>처럼 적은 뒤 <b>[적용]</b>을 누르면 선택한 모든 행에 한 번에 적용돼요(이미 완료된 행도 새 날짜로 바뀜). 달력에 없는 날짜(예: 2월 30일·13월)는 오류 안내를 띄우고 적용되지 않아요.</li>
@@ -4242,10 +4258,26 @@ function parseBackup(text) {
     return out;
   }
 
+  /* v25: 날짜 칸 표시
+     - [전체(월별)] 탭: 지금처럼 MM.DD (예 11.20), 날짜가 없으면 '-'
+     - [카드별]·[정산일별]·[내역별] 탭: 날짜가 있으면 YY.MM.DD (예 26.11.20),
+       날짜는 없고 월만 있으면 YY년 M월 (예 26년 11월 · 달 머리글 2026년 3월과 같은 자리수), 둘 다 없으면 '-' */
+  function dateCellLabel(it) {
+    var d = it.date || '';
+    if (state.view === 'all') return d ? (d.slice(5, 7) + '.' + d.slice(8, 10)) : '-';
+    if (d.length >= 10) return d.slice(2, 4) + '.' + d.slice(5, 7) + '.' + d.slice(8, 10);
+    if (it.month) {
+      var p = String(it.month).split('-');
+      if (p.length >= 2 && p[0] && p[1]) return p[0].slice(2, 4) + '년 ' + (+p[1]) + '월';
+    }
+    return '-';
+  }
+
   function dateCellHtml(it) {
-    var label = it.date ? (it.date.slice(5, 7) + '.' + it.date.slice(8, 10)) : '-';
+    var label = dateCellLabel(it);
+    var longDate = state.view !== 'all';
     var title = (it.date || it.month || '') + ' · 날짜·카드·구분 고치기';
-    return '<button type="button" class="date-btn' + (it.date ? '' : ' is-bare') + '" data-act="edit-item" data-id="' + esc(it.id) + '"' +
+    return '<button type="button" class="date-btn' + (it.date ? '' : ' is-bare') + (longDate ? ' is-long' : '') + '" data-act="edit-item" data-id="' + esc(it.id) + '"' +
       ' title="' + esc(title) + '" aria-label="' + esc((it.date || it.month || '') + ' 고치기') + '">' + esc(label) + '</button>';
   }
 
@@ -4445,7 +4477,7 @@ function parseBackup(text) {
   }
 
   function renderSettledView(items) {
-    var html = '<table class="sheet sheet-settled">' + sheetCols() + sheetHeadHtml(true, allSelected(items)) + '<tbody>';
+    var html = '<table class="sheet sheet-settled long-date">' + sheetCols() + sheetHeadHtml(true, allSelected(items)) + '<tbody>';
     var alt = 0, i, j;
     var auto = items.length > 250;   /* 4년치처럼 많으면 정산일 그룹도 접어 둔 채로 보여 준다 */
     var cardSort = state.filters.sort === 'card';
@@ -4524,7 +4556,7 @@ function parseBackup(text) {
 
     var groups = groupBy(subset, function (it) { return mode === 'card' ? (it.card || '카드 미지정') : it.desc; });
     var total = sumAmount(subset);
-    var html = '<table class="sheet sheet-grp"><thead><tr>';
+    var html = '<table class="sheet sheet-grp long-date"><thead><tr>';
     html += '<th>' + (mode === 'card' ? '카드' : '내역') + '</th>';
     html += '<th class="ta-r">건수</th><th class="ta-r">합계</th><th class="ta-r">비중</th>';
     html += '</tr></thead><tbody>';
@@ -4542,7 +4574,7 @@ function parseBackup(text) {
       html += '<td class="ta-r">' + pct + '%</td>';
       html += '</tr>';
       if (open) {
-        html += '<tr class="grp-detail"><td colspan="4"><table class="sheet sub">' + sheetCols() + sheetHeadHtml(false, false) + '<tbody>';
+        html += '<tr class="grp-detail"><td colspan="4"><table class="sheet sub long-date">' + sheetCols() + sheetHeadHtml(false, false) + '<tbody>';
         var alt = 0;
         for (j = 0; j < grp.items.length; j++) { html += rowHtml(grp.items[j], (alt % 2) === 1); alt++; }
         html += '</tbody></table></td></tr>';
