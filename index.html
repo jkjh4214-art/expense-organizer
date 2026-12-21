@@ -63,7 +63,7 @@ button, input, select, textarea { font: inherit; color: inherit; }
 .topbar h1 { font-size: 16px; }
 .savestate { margin-left: auto; font-size: 11px; color: #9ca3af; white-space: nowrap; }
 .savestate.is-dirty { color: #b45309; font-weight: 600; }
-/* 오른쪽 위 [↩ 실행취소] · [저장] — 좌표 없이 한 줄에 붙는다 */
+/* 오른쪽 위 [↩ 실행취소] · [↪ 다시실행] · [저장] · [종료] — 좌표 없이 한 줄에 붙는다 */
 .topacts { display: flex; flex: 0 0 auto; gap: 6px; }
 .topacts .btn { white-space: nowrap; }
 
@@ -614,6 +614,13 @@ body.is-exited { overflow: hidden; }
   .sheet td.c-card input.f-card:focus { left: -54px; width: 100px; }
 }
 
+/* v23: 좁은 폰에서는 상단 단추가 4개([↩ 실행취소]·[↪ 다시실행]·[저장]·[종료])라
+   한 줄에 다 들어가지 않는다 — 제목 줄 아래 오른쪽 정렬로 단추 줄을 내려 깨짐·삐져나옴을 막는다 */
+@media (max-width: 440px) {
+  .topbar { flex-wrap: wrap; row-gap: 6px; }
+  .topacts { flex: 1 1 100%; justify-content: flex-end; }
+}
+
 </style>
 </head>
 <body>
@@ -624,6 +631,7 @@ body.is-exited { overflow: hidden; }
     <span class="savestate" id="saveState">저장됨</span>
     <span class="topacts">
       <button type="button" class="btn small ghost" id="undoBtn" disabled title="되돌릴 이력이 없어요" aria-label="실행취소">↩ 실행취소</button>
+      <button type="button" class="btn small ghost" id="redoBtn" disabled aria-disabled="true" title="다시 실행할 이력이 없어요" aria-label="다시실행">↪ 다시실행</button>
       <button type="button" class="btn small" id="saveBtn" title="지금 바로 저장">저장</button>
       <button type="button" class="btn small ghost" id="exitBtn" title="앱을 닫고 종료">종료</button>
     </span>
@@ -829,7 +837,7 @@ body.is-exited { overflow: hidden; }
       <li><b>필터 초기화</b> — 검색어·월·카테고리·정산이 걸려 있으면 <b>필터 초기화</b>를 눌러 한 번에 전체로 돌려요(아래 선택 막대의 <b>해제</b>는 고른 행을 푸는 것이에요).</li>
       <li><b>정산 완료 표시</b> — <b>정산</b>이 체크된 행은 글자가 옅어져 미정산 항목이 한눈에 보여요. 체크박스·날짜는 그대로 누를 수 있어요.</li>
       <li><b>맨 위로</b> — 아래로 한참 내려가면 오른쪽 아래에 <b>↑</b> 단추가 나타나요. 누르면 맨 위로 돌아가요.</li>
-      <li><b>실행취소·저장</b> — 오른쪽 위 <b>↩ 실행취소</b>를 누르면 바로 앞 상태(항목·이체 기록·카드 약어)로 돌아가요. 지우기·등록·고치기·정산·초기화까지 30단계까지 되돌릴 수 있어요(앱을 닫으면 이력은 사라져요). 바꾼 내용은 <b>[저장]</b>을 눌렀을 때만 저장돼요. 저장하기 전에 창을 닫거나 새로고침하면 한 번 더 물어봐요.</li>
+      <li><b>실행취소·다시실행·저장</b> — 오른쪽 위 <b>↩ 실행취소</b>를 누르면 바로 앞 상태(항목·이체 기록·카드 약어)로 돌아가요. 지우기·등록·고치기·정산·초기화까지 30단계까지 되돌릴 수 있어요. 되돌린 직후 <b>↪ 다시실행</b>을 누르면 취소했던 상태로 다시 돌아가요. 다시실행(최대 30단계)은 되돌린 뒤 새로 고치면 지워지고, 앱을 닫으면 실행취소·다시실행 이력 모두 사라져요. 바꾼 내용은 <b>[저장]</b>을 눌렀을 때만 저장돼요. 저장하기 전에 창을 닫거나 새로고침하면 한 번 더 물어봐요.</li>
       <li><b>종료</b> — 오른쪽 위 <b>[종료]</b>를 누르면 앱을 닫아요. 저장하지 않은 변경이 있으면 <b>저장 후 종료</b>·<b>저장하지 않고 종료</b>·<b>계속 작업</b> 중에서 골라요. 브라우저가 탭을 닫지 못하면 종료 화면이 뜨고, 거기서 탭을 닫거나 <b>다시 열기</b>로 돌아와요.</li>
       <li><b>백업 저장·불러오기</b> — <b>데이터</b> 칸의 <b>[백업 저장]</b>을 누르면 내역·이체 기록·카드 약어를 <code>expense-backup-20261128-1405.json</code> 같은 파일 하나로 받아요. 폰을 바꾸거나 저장소를 비울 때 이 파일이 있으면 <b>[백업 불러오기]</b>로 그대로 되살릴 수 있어요. 불러오면 확인을 한 번 묻고, 저장은 따로 <b>[저장]</b>을 눌러야 하며, 잘못 불러왔으면 <b>↩ 실행취소</b>로 돌아가요.</li>
       <li><b>엑셀 다운</b> — 지금 화면에 보이는 목록(필터·정렬 그대로)을 <code>.xlsx</code>로 내려받아요. <b>지출내역</b>·<b>월별정산요약</b>·<b>입금이체내역</b> 세 장으로 저장되고 합계·잔액은 <code>=SUM</code>·<code>=SUMIF</code> 수식으로 들어가요. 지출내역에는 <b>정산일</b> 열(<b>26.12.21</b> 형식)도 함께 들어가요. 인터넷이 없어 엑셀 도구를 못 불러오면 CSV로 대신 받을 수 있어요.</li>
@@ -3432,11 +3440,16 @@ function parseBackup(text) {
     refreshDirty();
   }
 
-  /* ---------------- 실행취소(되돌리기) ---------------- */
+  /* ---------------- 실행취소·다시실행(되돌리기 · 다시 돌리기) ---------------- */
   /* items·deposits·aliases 를 바꾸는 동작 직전에 JSON 스냅샷을 쌓아 두고(최대 30개),
-     [↩ 실행취소]로 직전 상태를 그대로 되살린다. 삭제 토스트의 [되돌리기]도 같은 스냅샷을 쓴다. */
+     [↩ 실행취소]로 직전 상태를 그대로 되살린다. 삭제 토스트의 [되돌리기]도 같은 스냅샷을 쓴다.
+     v23: 실행취소한 상태는 redoStack 에 쌓아 두고 [↪ 다시실행]으로 되돌리기 전 상태로 다시 돌린다. */
   var UNDO_MAX = 30;
   var undoStack = [];
+  var redoStack = [];
+  /* v23: pushUndo 가 다시실행 이력을 비우기 전에 잠시 보관해 둔다.
+     모달을 열었다가 [취소]만 누르는 등 실제로 바뀐 게 없으면 settleUndo/dropUndo 가 되살린다. */
+  var redoHold = null;
 
   function snapText() {
     return {
@@ -3446,13 +3459,26 @@ function parseBackup(text) {
     };
   }
 
+  function sameSnap(a, b) {
+    return !!a && !!b && a.items === b.items && a.deposits === b.deposits && a.aliases === b.aliases;
+  }
+
   /* 동작 직전에 부른다. 바로 앞 스냅샷과 같은 상태면 또 쌓지 않고 그 스냅샷을 돌려준다. */
   function pushUndo() {
     var s = snapText();
     var top = undoStack.length ? undoStack[undoStack.length - 1] : null;
-    if (top && top.items === s.items && top.deposits === s.deposits && top.aliases === s.aliases) return top;
+    if (sameSnap(top, s)) return top;
     undoStack.push(s);
     if (undoStack.length > UNDO_MAX) undoStack.shift();
+    /* v23: 새 변경이 시작되면 다시실행 이력은 더 이상 맞지 않으므로 비운다.
+       바뀐 게 없이 settleUndo/dropUndo 로 끝나면 redoHold 에서 되살린다. */
+    if (redoStack.length) {
+      redoHold = { snap: s, list: redoStack.slice() };
+      redoStack = [];
+      updateRedoBtn();
+    } else {
+      redoHold = null;
+    }
     updateUndoBtn();
     return s;
   }
@@ -3460,6 +3486,8 @@ function parseBackup(text) {
   function dropUndo(snap) {
     var i = undoStack.indexOf(snap);
     if (i >= 0) undoStack.splice(i, 1);
+    /* v23: 방금 쌓았던 스냅샷이 걷어져 '바뀐 게 없음'이 확인되면 보관해 둔 다시실행 이력을 되살린다 */
+    restoreRedoHold(snap);
     updateUndoBtn();
   }
 
@@ -3467,7 +3495,15 @@ function parseBackup(text) {
   function settleUndo(snap) {
     if (!snap) return;
     var s = snapText();
-    if (s.items === snap.items && s.deposits === snap.deposits && s.aliases === snap.aliases) dropUndo(snap);
+    if (sameSnap(s, snap)) dropUndo(snap);
+    else redoHold = null;      /* 실제로 바뀌었으면 보관해 둔 다시실행 이력은 버린다 */
+  }
+
+  function restoreRedoHold(snap) {
+    if (!redoHold || redoHold.snap !== snap) return;
+    redoStack = redoHold.list;
+    redoHold = null;
+    updateRedoBtn();
   }
 
   function updateUndoBtn() {
@@ -3477,6 +3513,23 @@ function parseBackup(text) {
     b.disabled = !on;
     b.setAttribute('aria-disabled', on ? 'false' : 'true');
     b.title = on ? '직전 상태로 되돌리기 (' + undoStack.length + '단계 남음)' : '되돌릴 이력이 없어요';
+  }
+
+  function updateRedoBtn() {
+    var b = $('redoBtn');
+    if (!b) return;
+    var on = redoStack.length > 0;
+    b.disabled = !on;
+    b.setAttribute('aria-disabled', on ? 'false' : 'true');
+    b.title = on ? '다시 실행 (' + redoStack.length + '단계 남음)' : '다시 실행할 이력이 없어요';
+  }
+
+  function pushRedo(snap) {
+    var top = redoStack.length ? redoStack[redoStack.length - 1] : null;
+    if (sameSnap(top, snap)) return;
+    redoStack.push(snap);
+    if (redoStack.length > UNDO_MAX) redoStack.shift();
+    updateRedoBtn();
   }
 
   function applyUndo(snap) {
@@ -3496,18 +3549,40 @@ function parseBackup(text) {
     renderAll();
     refreshDirty();
     updateUndoBtn();
+    updateRedoBtn();
   }
 
   function undoLast() {
     if (!undoStack.length) { toast('되돌릴 이력이 없어요'); return; }
-    applyUndo(undoStack.pop());
+    redoHold = null;
+    var snap = undoStack.pop();
+    pushRedo(snapText());            /* v23: 되돌리기 직전 상태를 다시실행 이력에 쌓는다 */
+    applyUndo(snap);
     toast('직전 상태로 되돌렸어요');
+  }
+
+  /* v23: [↪ 다시실행] — 되돌리기 전 상태로 다시 돌린다. 지금 상태는 실행취소 이력에 다시 쌓는다. */
+  function redoLast() {
+    if (!redoStack.length) { toast('다시 실행할 이력이 없어요'); return; }
+    redoHold = null;
+    var snap = redoStack.pop();
+    var cur = snapText();
+    var top = undoStack.length ? undoStack[undoStack.length - 1] : null;
+    if (!sameSnap(top, cur)) {
+      undoStack.push(cur);
+      if (undoStack.length > UNDO_MAX) undoStack.shift();
+    }
+    applyUndo(snap);
+    toast('취소했던 상태로 다시 돌렸어요');
   }
 
   /* 토스트의 [되돌리기] — 같은 스냅샷을 스택에서 걷어 내고 되살린다(실행취소 버튼과 한 길) */
   function undoTo(snap) {
     if (!snap) return;
+    redoHold = null;                 /* 새 실행취소 — 보관 중이던 옛 다시실행은 버린다 */
+    redoStack = [];
     dropUndo(snap);
+    pushRedo(snapText());            /* v23: 되돌리기 직전 상태를 다시실행 이력에 쌓는다 */
     applyUndo(snap);
     toast('직전 상태로 되돌렸어요');
   }
@@ -3710,6 +3785,8 @@ function parseBackup(text) {
       loadAll();               /* 저장본 스냅샷이 없으면 localStorage 에서 다시 읽는다 */
     }
     undoStack = [];            /* 되돌릴 이력도 저장본 기준으로 비운다 */
+    redoStack = [];            /* v23: 다시실행 이력도 함께 비운다 */
+    redoHold = null;
     state.selected = {};
     state.collapseAll = false;
     state.pendingAction = null;
@@ -3718,6 +3795,7 @@ function parseBackup(text) {
     renderAliasList();
     renderAll();
     updateUndoBtn();
+    updateRedoBtn();
     refreshDirty();
   }
 
@@ -6030,8 +6108,9 @@ function parseBackup(text) {
   }
 
   function wire() {
-    /* 실행취소 · 저장 */
+    /* 실행취소 · 다시실행 · 저장 */
     $('undoBtn').addEventListener('click', undoLast);
+    $('redoBtn').addEventListener('click', redoLast);
     $('saveBtn').addEventListener('click', function () { saveNow(); });
 
     /* 입력 패널 열기/닫기 */
@@ -6597,6 +6676,7 @@ function parseBackup(text) {
     renderAll();
     $('filterSort').value = state.filters.sort;
     updateUndoBtn();
+    updateRedoBtn();
     /* 처음에 닫혀 있는 것들 (HTML 의 hidden 과 같은 상태) */
     $('dirtyModal').hidden = true;
     $('dirtyBackNote').hidden = true;
